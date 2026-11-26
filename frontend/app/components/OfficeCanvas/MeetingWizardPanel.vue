@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ZoneObject } from '~/types/office'
+import type { FurnitureObject, ZoneObject } from '~/types/office'
 import type { MeetingWizardCard, MeetingWizardGroup, MeetingWizardLayoutCandidate, MeetingWizardOption, MeetingWizardReviewInput, MeetingWizardSelectionSummary, MeetingWizardState, MeetingWizardValidationResult } from '~/types/meetingWizard'
 
 const props = defineProps<{ zone: ZoneObject; initialState: MeetingWizardState }>()
@@ -20,6 +20,12 @@ const config = useRuntimeConfig()
 const guidedActive = ref(props.initialState.displayStatus !== 'INVALID' && (['LAYOUT_SELECTION','PRODUCT_SELECTION','COMPLETED'].includes(props.initialState.displayStatus) || !!props.initialState.selectedLayoutId))
 const guidedCandidates = ref<MeetingWizardLayoutCandidate[]>([])
 const guidedPolicy = ref<'ERROR'|'REPLACE_ZONE'>(props.initialState.existingFurniturePolicy || 'ERROR')
+const currentZoneFurniture = computed(() => store.objects.filter((item): item is FurnitureObject =>
+  item.kind === 'furniture' && item.zoneId === state.value.zoneId))
+const previousWizardFurnitureCount = computed(() => currentZoneFurniture.value.filter(item =>
+  item.meetingWizard?.wizardId === state.value.wizardId).length)
+const canReplacePreviousWizardLayout = computed(() => currentZoneFurniture.value.length > 0
+  && previousWizardFurnitureCount.value === currentZoneFurniture.value.length)
 
 watch(state, latest => {
   emit('progress', latest)
@@ -424,6 +430,11 @@ async function saveReview() {
             </div>
             <p v-if="!state.review.roles.some(role => role.purchaseIncluded)">当前未选择纳入采购的家具角色，净新增数量均为 0。</p>
           </div>
+          <div v-if="state.review && !historical && canReplacePreviousWizardLayout" class="wizard-replace wizard-replace--previous" data-testid="wizard-previous-layout">
+            <strong>检测到上次向导布局（{{ previousWizardFurnitureCount }} 件）</strong>
+            <p>可直接替换上次结果并生成新候选，无需先返回画布逐件删除。旧布局会保留到新一轮最终确认，中途退出不会丢失。</p>
+            <button type="button" data-testid="wizard-restart-replace" :disabled="busy || state.displayStatus === 'NEEDS_INFO'" @click="generateLayout(true)">替换上次布局并重新生成</button>
+          </div>
           <div v-if="state.review && !historical" class="wizard-generate">
             <div>
               <strong>下一步：生成布局并进入分组选品</strong>
@@ -532,6 +543,10 @@ async function saveReview() {
 .wizard-replace strong { color: #8a5a12; font-size: 12px; }
 .wizard-replace p { margin: 5px 0 12px; color: #795f35; font-size: 10px; line-height: 1.6; }
 .wizard-replace button { background: #9a681c; }
+.wizard-replace--previous { border-color: var(--color-accent-line) !important; background: var(--color-accent-tint); }
+.wizard-replace--previous strong { color: var(--color-accent-ink); }
+.wizard-replace--previous p { color: var(--color-muted); }
+.wizard-replace--previous button { background: var(--color-accent); }
 .wizard-selection__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 20px; border: 1px solid var(--color-accent-line) !important; border-radius: 9px !important; background: linear-gradient(135deg, #fff, var(--color-accent-tint)); }
 .wizard-selection__heading h2 { margin-top: 5px; font-size: 22px; }
 .wizard-selection__heading > div:first-child > p:last-child { margin-top: 8px; color: var(--color-muted); font-size: 11px; line-height: 1.65; }

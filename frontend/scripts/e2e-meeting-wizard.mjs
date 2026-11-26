@@ -490,6 +490,35 @@ try {
   await page.getByRole('heading', { name: '当前空间需要重新核对', exact: true }).waitFor()
   await page.getByText('空间几何或现场约束已变化，旧答案已保留，但不能继续作为当前方案', { exact: true }).waitFor()
   assert.equal(await panel.locator('.wizard-option').count(), 0)
+  const invalidClosedRefresh = page.waitForResponse(response => response.url().endsWith('/meeting-wizard') && response.request().method() === 'GET')
+  await page.getByRole('button', { name: '返回自动布局', exact: true }).click()
+  await invalidClosedRefresh
+  await panel.waitFor({ state: 'detached' })
+  invalidSpace = false
+  // 第二轮向导应直接识别并替换上一轮结果，不再先返回一次“已有家具”409。
+  await entry.getByTestId('meeting-wizard-start').click()
+  await page.getByRole('heading', { name: '项目清单已生成', exact: true }).waitFor()
+  await page.getByRole('button', { name: '继续调整选品', exact: true }).click()
+  await page.getByRole('button', { name: '更换布局', exact: true }).click()
+  await page.getByRole('button', { name: '返回需求核对', exact: true }).first().click()
+  const previousLayout = page.getByTestId('wizard-previous-layout')
+  await previousLayout.waitFor()
+  assert.match(await previousLayout.innerText(), /7 件/)
+  await page.getByTestId('wizard-peak-attendees').fill('5')
+  await page.getByRole('button', { name: '更新需求核对', exact: true }).click()
+  await page.getByText('需求核对已保存，现在可以生成当前空间的试排布局。', { exact: true }).waitFor()
+  const generationsBeforeRestart = candidateGenerations
+  await page.getByTestId('wizard-restart-replace').click()
+  await page.getByTestId('wizard-layout-card').first().waitFor()
+  assert.equal(candidateGenerations, generationsBeforeRestart + 1)
+  assert.equal(canvasWrites, 0, '第二轮生成候选仍不得额外写正式画布')
+  assert.equal(await page.locator('[data-id^="MWF-"]').count(), 7, '新一轮最终确认前保留上一轮正式布局')
+  const closedRefresh = page.waitForResponse(response => response.url().endsWith('/meeting-wizard') && response.request().method() === 'GET')
+  await page.getByRole('button', { name: '退出并保存进度', exact: true }).click()
+  await closedRefresh
+  await panel.waitFor({ state: 'detached' })
+
+
   assert.deepEqual(pageErrors, [])
   console.log('PASS: guided layout cards, batched SKU selection, project list, atomic canvas commit and stale-space blocking')
   console.log('Screenshots: ' + screenshotDir)

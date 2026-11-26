@@ -82,6 +82,8 @@ flowchart LR
 
 旧 `/layout/legacy` 与 `/groups/legacy` 直写路由已下线；当前前端主链路不再执行“生成后立即返回画布”。进入向导、生成和重新生成候选只读取当前 `canvasRevision + schemeToken`，不会调用正式画布 `PUT`。
 
+二次进入向导并修改需求时，若本空间家具全部来自当前向导的上一轮结果，需求核对页直接提供“替换上次布局并重新生成”。不再先触发一次已有家具 409；旧布局在新一轮最终确认前仍保留，混有手工家具时继续走通用明确替换警告。
+
 ## 五、候选与商品规则
 
 ### 布局候选
@@ -154,7 +156,7 @@ flowchart LR
 | Java 编译与专项 | Temurin JDK 21；5 个 MeetingWizard 测试类及方案购物车校验 | 44 项通过，0 失败、0 错误 |
 | 完整 Java 回归 | `mvn -f backend/pom.xml test` | 405 项通过，0 失败、0 错误、10 跳过 |
 | 前端生产构建 | 独立 Linux 临时副本，`pnpm build` | 通过；未修改项目现有 Windows `node_modules` |
-| 会议向导 E2E | Chromium，`pnpm e2e:meeting-wizard` | 通过；覆盖候选/重新生成不写画布、向导阶段画布 PUT 为 0、两批往返、暂不确定阻断、最终确认、7 个家具及空间失效 |
+| 会议向导 E2E | Chromium，`pnpm e2e:meeting-wizard` | 通过；覆盖候选/重新生成不写画布、向导阶段画布 PUT 为 0、两批往返、暂不确定阻断、最终确认、7 个家具、二次修改需求一键替换及空间失效 |
 | 既有工作流 E2E | Chromium，`pnpm e2e:workflows` | 通过；导航、筛选、分页、只读详情、重试和响应式无回归 |
 | 截图人工核查 | `frontend/.tmp/meeting-wizard/` | 已查看布局卡、待确认清单和最终画布；一桌六椅与数量一致 |
 

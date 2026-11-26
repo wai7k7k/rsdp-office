@@ -120,7 +120,7 @@ pnpm e2e:workflows
 pnpm e2e:meeting-wizard
 ```
 
-覆盖会议室入口显隐、紫色主题、V1.3 图文选项卡、历史回退、409 恢复、需求核对与复用数量、明确替换、生成画布对象及可见性、W06 分组进度和空间失效提示。截图默认保存到 `.tmp/meeting-wizard/`；该测试不代表真实数据库或 SKU 验收。
+覆盖会议室入口显隐、紫色主题、V1.3 图文选项卡、历史回退、409 恢复、需求核对与复用数量、明确替换、生成画布对象及可见性、W06 分组进度、二次修改需求一键替换上一轮布局和空间失效提示。截图默认保存到 `.tmp/meeting-wizard/`；该测试不代表真实数据库或 SKU 验收。
 
 如未安装 Playwright 浏览器，可设置 `PLAYWRIGHT_EXECUTABLE_PATH` 为本机 Chrome/Chromium 可执行文件路径。`BASE_URL` 和 `OUT_DIR` 可覆盖测试地址与截图目录。
 

@@ -138,6 +138,12 @@ export interface FurnitureObject {
   productId: string
   zoneId: string
   label?: string
+  /** 向导来源用于安全识别上一轮结果，不能由该字段单独豁免采购校验。 */
+  meetingWizard?: {
+    wizardId: string
+    roleCode?: string
+    allocation?: 'PURCHASE' | 'REUSE' | 'EXCLUDED'
+  }
   /** 该家具是否属于已确认的排版。 */
   productSelection?: import('./moduleRecommendation').ModuleProductCandidate & { cartLineId: string; sourceCanvasRevision: number }
   layoutConfirmed?: boolean
