@@ -138,21 +138,34 @@ class OfficeMeetingWizardLayoutServiceTest {
         var result = guided.generate("FLOOR-1", "ZONE-1", request("ERROR"));
         assertFalse(result.getCandidates().isEmpty());
         assertTrue(result.getCandidates().size() <= 3);
-        assertEquals("AVAILABLE", result.getCandidates().get(0).getMetrics().path("productAvailability").asText());
+        assertFalse(result.getCandidates().get(0).getMetrics().has("productAvailability"));
+        verify(office, never()).listOfficeProducts();
         assertTrue(result.getCandidates().get(0).getMetrics().path("mainTableWidthMm").asDouble() > 0);
         assertEquals(originalRevision, current.get().getRevision());
         assertEquals(drafts.size(), result.getCandidates().size());
         verify(office, never()).replaceSchemeCanvas(any());
         verify(carts, never()).deleteByZone(any(), any());
     }
-    @Test void guidedGenerationRejectsCandidatesWhenARequiredGroupHasNoRealProduct() {
-        when(office.listOfficeProducts()).thenReturn(List.of(product("TABLE", "会议桌", 2100, 800)));
-        BusinessException error = assertThrows(BusinessException.class,
-            () -> guided.generate("FLOOR-1", "ZONE-1", request("ERROR")));
-        assertTrue(error.getMessage().contains("主桌会议椅"));
-        assertTrue(drafts.isEmpty());
+    @Test void guidedGenerationDoesNotRequireProductsAndSelectionReportsMissingCatalog() {
+        when(office.listOfficeProducts()).thenReturn(List.of());
+        var generated = guided.generate("FLOOR-1", "ZONE-1", request("ERROR"));
+        assertFalse(generated.getCandidates().isEmpty());
+        assertEquals(drafts.size(), generated.getCandidates().size());
+        verify(office, never()).listOfficeProducts();
+
+        var selection = new com.rsdp.officeproduct.importer.office.dto.MeetingWizardLayoutSelectionRequest();
+        selection.setWizardRevision(wizard.getRevision()); selection.setLayoutId(generated.getCandidates().get(0).getLayoutId());
+        selection.setExistingFurniturePolicy("ERROR"); guided.selectLayout("FLOOR-1", "ZONE-1", selection);
+        var candidatesRequest = new com.rsdp.officeproduct.importer.office.dto.MeetingWizardCandidateRequest();
+        candidatesRequest.setWizardRevision(wizard.getRevision()); candidatesRequest.setLayoutId(wizard.getSelectedLayoutId());
+        var candidates = guided.productCandidates("FLOOR-1", "ZONE-1", "meeting-wizard:MW-1:MAIN_TABLE", candidatesRequest);
+        assertTrue(candidates.getCandidates().isEmpty());
+        assertTrue(candidates.getIssues().stream().anyMatch(issue -> "NO_ELIGIBLE_PRODUCT".equals(issue.getCode())));
+
+        var revision = new com.rsdp.officeproduct.importer.office.dto.MeetingWizardWizardRevisionRequest();
+        revision.setWizardRevision(wizard.getRevision());
+        assertFalse(guided.validate("FLOOR-1", "ZONE-1", revision).isCanConfirm());
         verify(office, never()).replaceSchemeCanvas(any());
-        verify(wizards, never()).updateLayoutCandidates(any(), any(), any(), any(), any(), any(), any(), any());
     }
     @Test void guidedProductCandidatesExplainExclusionsAndKeepDraftSelectionOffCanvas() {
         selectFirstLayout();

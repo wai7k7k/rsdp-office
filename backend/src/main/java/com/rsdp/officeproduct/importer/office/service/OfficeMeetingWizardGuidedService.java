@@ -37,14 +37,14 @@ public class OfficeMeetingWizardGuidedService {
   String policy=policy(request.getExistingFurniturePolicy());ArrayNode original=retainedForPlanning(json.valueToTree(canvas.getObjects()),zoneId,policy);
   JsonNode requirements=read(wizard.getRequirementsJson());
   List<MeetingWizardLayoutPlanner.Plan> plans=planner.plans(wizard.getWizardId(),zone,requirements,original,12);
-  List<OfficeProductDto> catalog=officeService.listOfficeProducts();List<OfficeMeetingWizardLayout> available=new ArrayList<>();Set<String> unavailableGroups=new LinkedHashSet<>();
+  // Layout generation is geometric only; catalog matching belongs to product selection and final validation.
+  List<OfficeMeetingWizardLayout> available=new ArrayList<>();
   for(MeetingWizardLayoutPlanner.Plan plan:plans){ArrayNode modules=modulesOnly(plan.objects(),wizard.getWizardId());OfficeMeetingWizardLayout item=new OfficeMeetingWizardLayout();
    item.setLayoutId("ML-"+UUID.randomUUID());item.setWizardId(wizard.getWizardId());item.setCandidateKey(plan.layoutFingerprint());item.setObjectsJson(modules.toString());
    item.setInputFingerprint(input);item.setLayoutFingerprint(plan.layoutFingerprint());item.setCreatedAt(LocalDateTime.now());
-   List<String> missing=missingPurchaseGroups(wizard,item,requirements,catalog);if(!missing.isEmpty()){unavailableGroups.addAll(missing);continue;}
-   ObjectNode summary=metrics(modules,requirements);summary.put("productAvailability","AVAILABLE");item.setMetricsJson(summary.toString());
+   item.setMetricsJson(metrics(modules,requirements).toString());
    item.setName(layoutName(item,zone,available.size()));item.setSortOrder(available.size());available.add(item);if(available.size()>=3)break;}
-  if(available.isEmpty())throw new BusinessException("当前商品库没有满足必需家具组真实尺寸的完整方案，请调整需求或更换空间布局；无可配商品组："+String.join("、",unavailableGroups));
+  if(available.isEmpty())throw new BusinessException("当前需求下没有满足空间、通道和重叠约束的布局，请调整需求或更换空间");
   layouts.deleteByWizard(wizard.getWizardId());selections.deleteByWizard(wizard.getWizardId());
   for(OfficeMeetingWizardLayout item:available)layouts.insert(item);
   if(wizards.updateLayoutCandidates(wizard.getWizardId(),wizard.getRevision(),input,policy,canvas.getRevision(),canvas.getSchemeToken(),access.currentUserId(),LocalDateTime.now())!=1)throw conflict();
@@ -205,10 +205,7 @@ public class OfficeMeetingWizardGuidedService {
  private String exclusionMessage(Map<String,Integer> excluded){
   if(excluded.isEmpty())return "布局约束或商品目录为空";Map<String,String> labels=Map.of("DIMENSION_MISSING","缺真实宽深","ROLE_MISMATCH","角色或品类不符","FOOTPRINT_NOT_FIT","超出预留或尺寸差过大","HARD_BUDGET_EXCEEDED","超硬预算","LAYOUT_CONSTRAINT_MISSING","布局约束缺失");
   List<String> parts=new ArrayList<>();for(var entry:excluded.entrySet())parts.add(labels.getOrDefault(entry.getKey(),entry.getKey())+" "+entry.getValue()+" 款");return String.join("；",parts);}
- private List<String> missingPurchaseGroups(OfficeMeetingWizard wizard,OfficeMeetingWizardLayout layout,JsonNode requirements,List<OfficeProductDto> catalog){
-  List<String> missing=new ArrayList<>();ArrayNode objects=read(layout.getObjectsJson());
-  for(JsonNode role:requirements.path("roles")){if(!role.path("purchaseIncluded").asBoolean()||role.path("netQty").asInt()<=0)continue;
-   MeetingWizardGroupDto group=group(wizard,objects,role,null);if(group.getReservedFootprint()==null||catalog.stream().noneMatch(product->match(group,layout,product)!=null))missing.add(roleName(role.path("roleCode").asText()));}return missing;}
+
  private String layoutName(OfficeMeetingWizardLayout layout,JsonNode zone,int order){
   JsonNode table=null;for(JsonNode item:read(layout.getObjectsJson())){String role=item.path("meetingWizard").path("roleCode").asText();if("MAIN_TABLE".equals(role)||"HIGH_TABLE".equals(role)){table=item;break;}}
   if(table==null)return "方案 "+(char)('A'+order);String direction=table.path("w").asDouble()>=table.path("h").asDouble()?"横向":"纵向";

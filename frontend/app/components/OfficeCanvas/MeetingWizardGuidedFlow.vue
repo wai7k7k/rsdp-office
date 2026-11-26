@@ -59,7 +59,7 @@ onMounted(async()=>{const target=view.value;if(!layouts.value.length){await load
         <span>{{ item.metrics.seatCount }} 个座席<template v-if="item.metrics.observerSeatCount">（含旁听 {{ item.metrics.observerSeatCount }}）</template> · {{ item.metrics.furnitureCount }} 件家具预留</span>
         <span v-if="item.metrics.reuseCount">复用现有家具 {{ item.metrics.reuseCount }} 件 · 净采购 {{ item.metrics.purchaseCount }} 件</span>
         <div class="layout-card__features"><small v-for="feature in item.metrics.features||[]" :key="feature">{{ feature }}</small></div>
-        <small class="layout-card__available">真实空间校验通过 · 必需组均有可配商品</small></div>
+        <small class="layout-card__available">真实空间校验通过 · 商品在选品阶段单独匹配</small></div>
     </button></div><div v-if="!busy&&!layouts.length" class="guided-empty">当前没有可展示的布局候选，请返回调整需求。</div>
     <footer class="guided-footer"><div><button :disabled="busy" @click="emit('back')">返回需求核对</button><button data-testid="wizard-regenerate-layout" :disabled="busy" @click="regenerate">重新生成候选</button></div><span>选择布局后才进入商品推荐，最终确认前不会改变画布和清单。</span><button class="guided-primary" data-testid="wizard-select-layout" :disabled="!selectedLayoutId||busy" @click="chooseLayout">确认布局并开始选品</button></footer>
    </template>
