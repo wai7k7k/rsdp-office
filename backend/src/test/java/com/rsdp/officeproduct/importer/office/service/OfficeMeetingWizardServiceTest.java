@@ -101,7 +101,89 @@ class OfficeMeetingWizardServiceTest {
 
         assertEquals(2, state.getRevision());
         assertEquals(answered.path().nextNodeId(), state.getCurrentNodeId());
+        assertEquals(answered.path().nextNodeId(), state.getCurrentCard().path("nodeId").asText());
         verify(wizards, never()).updateProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test void repeatedHistoricalAnswerPresentsNextCardWithoutChangingProgress() {
+        OfficeMeetingWizard wizard = existingWizard();
+        var complete = completeSmallRoundTable();
+        String mainNode = complete.path().visitedNodeIds().get(1);
+        String chairNode = complete.path().visitedNodeIds().get(2);
+        String mainOption = complete.answers().path(mainNode).path("optionIds").get(0).asText();
+        wizard.setAnswersJson(rules.canonical(complete.answers()));
+        wizard.setCurrentNodeId(MeetingWizardRuleService.REVIEW_NODE);
+        wizard.setRevision(2);
+        when(wizards.selectByZone("FLOOR-1", "ZONE-1")).thenReturn(wizard);
+
+        MeetingWizardStateDto state = service.saveAnswer("FLOOR-1", "ZONE-1", mainNode, answer(mainOption, 2));
+
+        assertEquals(chairNode, state.getCurrentCard().path("nodeId").asText());
+        assertEquals(MeetingWizardRuleService.REVIEW_NODE, state.getCurrentNodeId());
+        assertEquals(2, state.getRevision());
+        assertEquals(List.of("SAVE_ANSWER"), state.getAvailableActions());
+        verify(wizards, never()).updateProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test void repeatedLastAnswerPresentsReviewWithoutChangingProgress() {
+        OfficeMeetingWizard wizard = existingWizard();
+        var complete = completeSmallRoundTable();
+        String chairNode = complete.path().visitedNodeIds().get(2);
+        String chairOption = complete.answers().path(chairNode).path("optionIds").get(0).asText();
+        wizard.setAnswersJson(rules.canonical(complete.answers()));
+        wizard.setCurrentNodeId(MeetingWizardRuleService.REVIEW_NODE);
+        wizard.setRevision(2);
+        when(wizards.selectByZone("FLOOR-1", "ZONE-1")).thenReturn(wizard);
+
+        MeetingWizardStateDto state = service.saveAnswer("FLOOR-1", "ZONE-1", chairNode, answer(chairOption, 2));
+
+        assertEquals(MeetingWizardRuleService.REVIEW_NODE, state.getCurrentCard().path("nodeId").asText());
+        assertEquals(MeetingWizardRuleService.REVIEW_NODE, state.getCurrentNodeId());
+        assertEquals(2, state.getRevision());
+        assertEquals(List.of("SAVE_REVIEW"), state.getAvailableActions());
+        verify(wizards, never()).updateProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test void changedHistoricalAnswerStillTrimsLaterAnswers() {
+        OfficeMeetingWizard wizard = existingWizard();
+        var complete = completeSmallRoundTable();
+        String mainNode = complete.path().visitedNodeIds().get(1);
+        String chairNode = complete.path().visitedNodeIds().get(2);
+        String mainOption = complete.answers().path(mainNode).path("optionIds").get(0).asText();
+        String changedOption = null;
+        for (var option : rules.cardAt("SMALL", complete.answers(), mainNode).path("options")) {
+            if (!mainOption.equals(option.path("id").asText())) {
+                changedOption = option.path("id").asText();
+                break;
+            }
+        }
+        assertNotNull(changedOption);
+        var changed = rules.answer("SMALL", complete.answers(), mainNode, answer(changedOption, 2));
+        String expectedNext = changed.path().nextNodeId();
+        assertNotEquals(chairNode, expectedNext);
+        wizard.setAnswersJson(rules.canonical(complete.answers()));
+        wizard.setCurrentNodeId(MeetingWizardRuleService.REVIEW_NODE);
+        wizard.setRevision(2);
+        when(wizards.selectByZone("FLOOR-1", "ZONE-1")).thenReturn(wizard);
+        when(wizards.selectById("MW-1")).thenReturn(wizard);
+        when(wizards.updateProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+            .thenAnswer(call -> {
+                wizard.setCurrentNodeId(call.getArgument(2));
+                wizard.setAnswersJson(call.getArgument(4));
+                wizard.setRequirementsJson(call.getArgument(5));
+                wizard.setRequirementsFingerprint(call.getArgument(6));
+                wizard.setRevision(wizard.getRevision() + 1);
+                return 1;
+            });
+
+        MeetingWizardStateDto state = service.saveAnswer("FLOOR-1", "ZONE-1", mainNode, answer(changedOption, 2));
+
+        assertEquals(expectedNext, state.getCurrentCard().path("nodeId").asText());
+        assertEquals(expectedNext, state.getCurrentNodeId());
+        assertEquals(changedOption, state.getAnswers().path(mainNode).path("optionIds").get(0).asText());
+        assertFalse(state.getAnswers().has(chairNode));
+        assertEquals(3, state.getRevision());
+        verify(wizards).updateProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test void geometryChangeIsReportedWithoutDeletingAnswers() {
@@ -152,6 +234,17 @@ class OfficeMeetingWizardServiceTest {
         assertEquals(4, state.getReview().path("roles").get(1).path("netQty").asInt());
         verify(wizards).updateProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
     }
+
+    private MeetingWizardRuleService.AnswerResult completeSmallRoundTable() {
+        var usage = rules.answer("SMALL", rules.emptyAnswers(), "usage", answer("ROUND_TABLE", 1));
+        String mainNode = usage.path().nextNodeId();
+        String mainOption = rules.currentCard("SMALL", usage.answers()).path("options").get(0).path("id").asText();
+        var withMain = rules.answer("SMALL", usage.answers(), mainNode, answer(mainOption, 1));
+        String chairNode = withMain.path().nextNodeId();
+        String chairOption = rules.currentCard("SMALL", withMain.answers()).path("options").get(0).path("id").asText();
+        return rules.answer("SMALL", withMain.answers(), chairNode, answer(chairOption, 1));
+    }
+
     private MeetingWizardCreateRequest createRequest() {
         MeetingWizardCreateRequest request = new MeetingWizardCreateRequest();
         request.setBaseCanvasRevision(7);

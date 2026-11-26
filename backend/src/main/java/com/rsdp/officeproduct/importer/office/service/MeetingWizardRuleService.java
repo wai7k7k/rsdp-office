@@ -188,6 +188,18 @@ public class MeetingWizardRuleService implements InitializingBean {
         return cardAt(areaBand, answers, path.nextNodeId());
     }
 
+    public String nextAfter(String areaBand, JsonNode answers, String nodeId) {
+        RulePath path = path(areaBand, answers);
+        int position = path.visitedNodeIds().indexOf(nodeId);
+        if (position < 0 || REVIEW_NODE.equals(nodeId)) {
+            throw new BusinessException("当前卡片不属于这条决策路径");
+        }
+        if (position + 1 < path.visitedNodeIds().size()) {
+            return path.visitedNodeIds().get(position + 1);
+        }
+        return path.nextNodeId();
+    }
+
     /** Returns a current or previously visited card without changing the saved progress. */
     public ObjectNode cardAt(String areaBand, JsonNode answers, String nodeId) {
         RulePath path = path(areaBand, answers);

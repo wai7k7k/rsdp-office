@@ -93,12 +93,15 @@ public class OfficeMeetingWizardService {
         JsonNode zone = MeetingWizardSpaceSupport.findZone(json.valueToTree(canvas.getObjects()), zoneId);
         MeetingWizardStateDto state = toState(wizard, canvas, zone);
         if (nodeId != null && !nodeId.isBlank() && !"INVALID".equals(state.getDisplayStatus())) {
-            String areaBand = state.getSpace().getAreaBand();
-            state.setCurrentCard(ruleService.cardAt(areaBand, state.getAnswers(), nodeId));
-            state.getAvailableActions().clear();
-            state.getAvailableActions().add(MeetingWizardRuleService.REVIEW_NODE.equals(nodeId) ? "SAVE_REVIEW" : "SAVE_ANSWER");
+            presentCard(state, state.getSpace().getAreaBand(), state.getAnswers(), nodeId);
         }
         return state;
+    }
+
+    private void presentCard(MeetingWizardStateDto state, String areaBand, JsonNode answers, String nodeId) {
+        state.setCurrentCard(ruleService.cardAt(areaBand, answers, nodeId));
+        state.getAvailableActions().clear();
+        state.getAvailableActions().add(MeetingWizardRuleService.REVIEW_NODE.equals(nodeId) ? "SAVE_REVIEW" : "SAVE_ANSWER");
     }
 
     @Transactional
@@ -117,12 +120,19 @@ public class OfficeMeetingWizardService {
             areaBand, answers.value(), nodeId, request);
         JsonNode requirements = rebuildRequirements(areaBand, result.answers(), answers.requirements());
         String nextNode = result.path().nextNodeId();
-        if (OfficeSpaceReviewSupport.jsonEquivalent(answers.value(), result.answers())
+        boolean unchanged = OfficeSpaceReviewSupport.jsonEquivalent(answers.value(), result.answers());
+        MeetingWizardStateDto state;
+        if (unchanged
             && Objects.equals(wizard.getCurrentNodeId(), nextNode)
             && OfficeSpaceReviewSupport.jsonEquivalent(answers.requirements(), requirements)) {
-            return toState(wizard, canvas, zone);
+            state = toState(wizard, canvas, zone);
+        } else {
+            state = saveProgress(wizard, canvas, zone, nextNode, result.answers(), requirements);
         }
-        return saveProgress(wizard, canvas, zone, nextNode, result.answers(), requirements);
+        if (unchanged) {
+            presentCard(state, areaBand, result.answers(), ruleService.nextAfter(areaBand, result.answers(), nodeId));
+        }
+        return state;
     }
 
     @Transactional
