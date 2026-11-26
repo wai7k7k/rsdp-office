@@ -59,6 +59,7 @@
 | UI 会议向导 | 在 `frontend/` 先 `pnpm build`，再执行 `pnpm e2e:meeting-wizard` | 脚本启动独立预览并拦截 API；验证 W01～W06 交互、画布对象与可见性，不代替真实数据库/SKU 验收 |
 | UI 冒烟 | 在 `frontend/` 执行 `MOCK_API=1 pnpm e2e:smoke` | 前端运行；接口隔离模式，不代表真实服务结果 |
 | Java 测试 | `mvn -f backend/pom.xml test` | Java/Maven 和测试依赖可用 |
+| 会议向导图文资产 | `python scripts/validate_meeting_wizard_assets.py` | 核对 V1.3 已确认映射、决策树/展示 JSON、前端图片及原图分辨率一致性 |
 | CAD 测试 | `dotnet test backend/cad-parser/tests/RsdpCadParser.Tests/RsdpCadParser.Tests.csproj` | 当前目标 `net7.0`；核对金样本是否实际存在 |
 | 差异检查 | `git diff --check`，检查相关文件差异 | 不混入无关、临时和生成文件 |
 | 文档检查 | 本地链接、命令、目标/现状及状态表一致性检查 | Markdown-only 变更适用 |

@@ -1,7 +1,8 @@
 """Build V1.3 meeting-card presentation metadata and image assets.
 
 The decision tree remains the branching authority. This script only joins its
-node/option IDs to the supplied V1.3 workbook copy and PDF artwork.
+node/option IDs to the supplied V1.3 workbook copy and confirmed PDF asset map.
+Images use their original embedded resolution; confirmed names provide the mapping, not content-stream order.
 
 Usage (with the Codex bundled Python):
   python scripts/build_meeting_wizard_presentations.py \
@@ -26,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TREE_PATH = ROOT / "backend/src/main/resources/office/meeting-wizard/v1.3/decision-tree.json"
 OUTPUT_PATH = ROOT / "backend/src/main/resources/office/meeting-wizard/v1.3/card-presentations.json"
 ASSET_DIR = ROOT / "frontend/public/office/meeting-wizard/v1.3"
+ASSET_MAP_PATH = ROOT / "scripts/meeting-wizard/v1.3/asset-map.json"
 
 AREA_LABELS = {"micro": "微型", "small": "小型", "medium": "中型"}
 AREA_BANDS = {"微型": "MICRO", "小型": "SMALL", "中型": "MEDIUM"}
@@ -94,23 +96,56 @@ def find_page(texts: dict[int, str], area: str, question: str, labels: list[str]
     return matches[0]
 
 
-def save_page_images(reader: PdfReader, page_numbers: set[int]) -> dict[tuple[int, int], str]:
-    ASSET_DIR.mkdir(parents=True, exist_ok=True)
-    expected = {path.name for path in ASSET_DIR.glob("*.webp")}
-    used = set()
-    result = {}
-    for page_number in sorted(page_numbers):
-        for index, image in enumerate(reader.pages[page_number - 1].images, 1):
-            key = f"p{page_number:03d}-{index}.webp"
-            output = ASSET_DIR / key
-            with Image.open(io.BytesIO(image.data)) as source:
-                source.convert("RGB").save(output, "WEBP", quality=88, method=6)
-            result[(page_number, index)] = key
-            used.add(key)
-    for stale in expected - used:
-        (ASSET_DIR / stale).unlink()
-    return result
+def load_asset_map(path: Path = ASSET_MAP_PATH) -> tuple[dict, dict]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    confirmation = data.get("confirmation", {})
+    if confirmation.get("status") != "USER_CONFIRMED":
+        raise ValueError(f"Asset map has not been visually confirmed: {path}")
+    index = {}
+    for entry in data["options"]:
+        reference = f"参考图 {entry['referenceCode']}" if entry.get("referenceCode") else "布局示意"
+        key = (entry["sourcePage"], entry["title"], reference)
+        if key in index:
+            raise ValueError(f"Ambiguous confirmed asset mapping: {key}")
+        index[key] = entry
+    return data, index
 
+
+def mapped_asset(asset_index: dict, page: int, title: str, reference: str) -> dict:
+    key = (page, title, reference or "布局示意")
+    if key not in asset_index:
+        raise ValueError(f"Confirmed PDF asset not found: {key}")
+    return asset_index[key]
+
+
+def asset_filename(entry: dict) -> str:
+    return entry["imageKey"] + ".webp"
+
+
+def save_mapped_assets(pdf: Path, entries) -> None:
+    """Save original embedded artwork using confirmed image names, never enumeration order."""
+    ASSET_DIR.mkdir(parents=True, exist_ok=True)
+    entries = list(entries)
+    expected = {asset_filename(entry) for entry in entries}
+    reader = PdfReader(str(pdf))
+    embedded_by_page = {}
+    for page_number in {entry["sourcePage"] for entry in entries}:
+        embedded_by_page[page_number] = {
+            Path(image.name).stem: image for image in reader.pages[page_number - 1].images
+        }
+    for entry in entries:
+        source_name = entry.get("sourceImageName")
+        source = embedded_by_page[entry["sourcePage"]].get(source_name)
+        if source is None:
+            raise ValueError(f"Original embedded image not found: page {entry['sourcePage']} / {source_name}")
+        with Image.open(io.BytesIO(source.data)) as original:
+            if tuple(entry.get("sourcePixelSize", original.size)) != original.size:
+                raise ValueError(f"Embedded image size changed: {source_name} / page {entry['sourcePage']}")
+            original.convert("RGB").save(
+                ASSET_DIR / asset_filename(entry), "WEBP", quality=95, method=6
+            )
+    for stale in {path.name for path in ASSET_DIR.glob("*.webp")} - expected:
+        (ASSET_DIR / stale).unlink()
 
 def review_variant(page: int, text: str, image_key: str) -> dict:
     lines_ = lines(text)
@@ -155,10 +190,21 @@ def review_variant(page: int, text: str, image_key: str) -> dict:
 def build(workbook: Path, pdf: Path) -> None:
     tree = json.loads(TREE_PATH.read_text(encoding="utf-8"))
     groups = workbook_groups(workbook)
+    asset_map, asset_index = load_asset_map()
     reader = PdfReader(str(pdf))
     texts = {index: page.extract_text() or "" for index, page in enumerate(reader.pages, 1)}
-    presentations = {"version": "V1.3", "source": "会议空间全套图文选项卡_V1.3.pdf", "nodes": {}, "reviews": {}}
-    required_pages = set()
+    presentations = {
+        "version": "V1.3",
+        "source": "会议空间全套图文选项卡_V1.3.pdf",
+        "assetMapping": {
+            "status": asset_map["confirmation"]["status"],
+            "confirmedOn": asset_map["confirmation"]["confirmedOn"],
+            "sourcePdfSha256": asset_map["confirmation"]["sourcePdfSha256"],
+        },
+        "nodes": {},
+        "reviews": {},
+    }
+    used_assets = {}
     pending = []
 
     for node_id, node in tree["nodes"].items():
@@ -170,7 +216,6 @@ def build(workbook: Path, pdf: Path) -> None:
                           if band in option.get("areaBands", [])]
                 page = find_page(texts, area, group[0]["question"], labels)
                 pending.append((node_id, band, node, group, page, presentation["byAreaBand"]))
-                required_pages.add(page)
             presentations["nodes"][node_id] = presentation
             continue
         area, usage = node_source(node_id)
@@ -180,7 +225,6 @@ def build(workbook: Path, pdf: Path) -> None:
         target = {}
         pending.append((node_id, None, node, group, page, target))
         presentations["nodes"][node_id] = target
-        required_pages.add(page)
 
     for branch_key, branch in tree["branches"].items():
         area = branch["areaBand"]
@@ -192,15 +236,12 @@ def build(workbook: Path, pdf: Path) -> None:
                 continue
             if not re.search(re.escape(usage_label) + r"\s+/\s+需求核对", text):
                 continue
-            required_pages.add(page)
             variants.append((page, text))
         if not variants:
             raise ValueError(f"Review page not found: {branch_key}")
         presentations["reviews"][branch_key] = {"variants": [
             {"page": page, "text": text} for page, text in variants
         ]}
-
-    assets = save_page_images(reader, required_pages)
 
     for node_id, band, node, group, page, target in pending:
         if band is not None:
@@ -218,7 +259,6 @@ def build(workbook: Path, pdf: Path) -> None:
             band_key = AREA_BANDS[area_key]
             usage_id = next(key for key, value in USAGE_LABELS.items() if value == usage_key).upper()
             target["trialHint"] = tree["branches"][band_key + ":" + usage_id]["trialSeatText"]
-        numeric_options = [row for row in group if isinstance(row["order"], int)]
         for option in node["options"]:
             if band is not None and band not in option.get("areaBands", []):
                 continue
@@ -233,12 +273,9 @@ def build(workbook: Path, pdf: Path) -> None:
             if option["id"] == "SYSTEM_PREFERENCE":
                 item["displayLabel"] = "款式无偏好，按空间搭配"
             else:
-                image_index = next(index for index, candidate in enumerate(numeric_options, 1)
-                                   if candidate["label"] == option["label"])
-                image_key = assets.get((page, image_index))
-                if not image_key:
-                    raise ValueError(f"PDF image not found: page {page}, option {image_index}")
-                item["imageKey"] = image_key
+                asset = mapped_asset(asset_index, page, option["label"], item["referenceLabel"])
+                item["imageKey"] = asset_filename(asset)
+                used_assets[asset["draftKey"]] = asset
             target["options"][option["id"]] = item
 
     for branch_key in tree["branches"]:
@@ -246,12 +283,17 @@ def build(workbook: Path, pdf: Path) -> None:
         variants = []
         for raw in review["variants"]:
             page, text = raw["page"], raw["text"]
-            variants.append(review_variant(page, text, assets[(page, 1)]))
+            variant = review_variant(page, text, "")
+            asset = mapped_asset(asset_index, page, variant["usageLabel"], variant["referenceLabel"])
+            variant["imageKey"] = asset_filename(asset)
+            used_assets[asset["draftKey"]] = asset
+            variants.append(variant)
         presentations["reviews"][branch_key] = {"variants": variants}
 
+    save_mapped_assets(pdf, used_assets.values())
     OUTPUT_PATH.write_text(json.dumps(presentations, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {OUTPUT_PATH.relative_to(ROOT)}: {len(presentations['nodes'])} nodes, "
-          f"{len(presentations['reviews'])} review branches, {len(assets)} images")
+          f"{len(presentations['reviews'])} review branches, {len(used_assets)} confirmed images")
 
 
 if __name__ == "__main__":

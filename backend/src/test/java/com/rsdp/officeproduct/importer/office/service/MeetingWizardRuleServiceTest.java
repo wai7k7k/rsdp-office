@@ -144,7 +144,7 @@ class MeetingWizardRuleServiceTest {
         JsonNode mainCard = rules.currentCard("SMALL", usage.answers());
         assertEquals("主桌希望怎样落座？", mainCard.path("question").asText());
         assertEquals(17, mainCard.path("sourcePage").asInt());
-        assertEquals("p017-1.webp", mainCard.path("options").get(0).path("imageKey").asText());
+        assertEquals("p017-card01-diagram.webp", mainCard.path("options").get(0).path("imageKey").asText());
         assertFalse(mainCard.path("options").get(0).path("description").asText().isBlank());
 
         String mainOption = mainCard.path("options").get(0).path("id").asText();
@@ -158,6 +158,15 @@ class MeetingWizardRuleServiceTest {
         assertEquals(3, review.path("questions").size());
         assertEquals("FORMAL_MEETING", review.path("usage").asText());
         assertEquals("NONE", review.path("observerMode").asText());
+    }
+
+    @Test void usageCardsUseConfirmedPdfArtwork() {
+        assertEquals("p002-card01-a02.webp", optionImage("MICRO", "圆桌洽谈"));
+        assertEquals("p002-card02-c01.webp", optionImage("MICRO", "视频会议"));
+        assertEquals("p002-card03-m01.webp", optionImage("MICRO", "高桌讨论"));
+        assertEquals("p027-card03-c01.webp", optionImage("MEDIUM", "视频会议"));
+        assertEquals("p027-card04-m01.webp", optionImage("MEDIUM", "高桌讨论"));
+        assertEquals("p027-card02-b01.webp", optionImage("MEDIUM", "正式会议"));
     }
 
     @Test void historicalCardLookupDoesNotChangeDecisionProgress() {
@@ -191,6 +200,13 @@ class MeetingWizardRuleServiceTest {
 
     private String firstOption(String nodeId, String areaBand, JsonNode answers) {
         return rules.currentCard(areaBand, answers).path("options").get(0).path("id").asText();
+    }
+
+    private String optionImage(String areaBand, String label) {
+        for (JsonNode option : rules.currentCard(areaBand, rules.emptyAnswers()).path("options")) {
+            if (label.equals(option.path("label").asText())) return option.path("imageKey").asText();
+        }
+        throw new AssertionError("Missing option " + label);
     }
 
     private String optionByLabel(String nodeId, String areaBand, JsonNode answers, String label) {

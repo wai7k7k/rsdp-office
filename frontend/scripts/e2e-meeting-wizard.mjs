@@ -375,6 +375,14 @@ try {
   const panelBox = await panel.boundingBox()
   assert.ok(panelBox.width > 700 && Math.abs(panelBox.width - workspaceBox.width) < 2, '向导应覆盖中央画布而非侧栏')
   await page.screenshot({ path: screenshotDir + '/01-usage-options.png', fullPage: true })
+  await assertImagesLoaded(panel)
+  const usageImageSources = await panel.locator('.wizard-option img').evaluateAll(images => images.map(image => image.getAttribute('src')))
+  assert.deepEqual(usageImageSources, [
+    '/office/meeting-wizard/v1.3/p013-card01-a02.webp',
+    '/office/meeting-wizard/v1.3/p013-card03-c01.webp',
+    '/office/meeting-wizard/v1.3/p013-card04-m01.webp',
+    '/office/meeting-wizard/v1.3/p013-card02-b01.webp',
+  ])
   await panel.getByRole('button', { name: /正式会议/ }).click()
   await page.getByText('向导已在其他页面更新，已加载最新进度，请确认后再操作。', { exact: true }).waitFor()
   await panel.getByRole('button', { name: /正式会议/ }).click()
