@@ -19,13 +19,12 @@ const expandedGroupId = ref('')
 const config = useRuntimeConfig()
 const guidedActive = ref(props.initialState.displayStatus !== 'INVALID' && (['LAYOUT_SELECTION','PRODUCT_SELECTION','COMPLETED'].includes(props.initialState.displayStatus) || !!props.initialState.selectedLayoutId))
 const guidedCandidates = ref<MeetingWizardLayoutCandidate[]>([])
-const guidedPolicy = ref<'ERROR'|'REPLACE_ZONE'>(props.initialState.existingFurniturePolicy || 'ERROR')
+const guidedPolicy = ref<'ERROR'|'REPLACE_ZONE'|'REPLACE_WIZARD_LAYOUT'>(props.initialState.existingFurniturePolicy || 'ERROR')
 const currentZoneFurniture = computed(() => store.objects.filter((item): item is FurnitureObject =>
   item.kind === 'furniture' && item.zoneId === state.value.zoneId))
 const previousWizardFurnitureCount = computed(() => currentZoneFurniture.value.filter(item =>
-  item.meetingWizard?.wizardId === state.value.wizardId).length)
-const canReplacePreviousWizardLayout = computed(() => currentZoneFurniture.value.length > 0
-  && previousWizardFurnitureCount.value === currentZoneFurniture.value.length)
+  !!item.meetingWizard?.wizardId).length)
+const canReplacePreviousWizardLayout = computed(() => previousWizardFurnitureCount.value > 0)
 
 watch(state, latest => {
   emit('progress', latest)
@@ -116,7 +115,7 @@ async function loadGroups() {
   }
 }
 
-async function generateLayout(replaceExisting = false) {
+async function generateLayout(replaceExisting = false, wizardOnly = false) {
   if (busy.value || !state.value.review) return
   busy.value = true
   busyLabel.value = '正在校验真实空间并生成试排布局…'
@@ -129,11 +128,11 @@ async function generateLayout(replaceExisting = false) {
       wizardRevision: state.value.revision,
       canvasRevision: canvas.revision,
       schemeToken: canvas.schemeToken,
-      existingFurniturePolicy: replaceExisting ? 'REPLACE_ZONE' : 'ERROR',
+      existingFurniturePolicy: replaceExisting ? (wizardOnly ? 'REPLACE_WIZARD_LAYOUT' : 'REPLACE_ZONE') : 'ERROR',
     })
     state.value = result.wizard
     guidedCandidates.value = result.candidates
-    guidedPolicy.value = replaceExisting ? 'REPLACE_ZONE' : 'ERROR'
+    guidedPolicy.value = replaceExisting ? (wizardOnly ? 'REPLACE_WIZARD_LAYOUT' : 'REPLACE_ZONE') : 'ERROR'
     guidedActive.value = true
     showReview.value = false
   } catch (reason) {
@@ -431,9 +430,9 @@ async function saveReview() {
             <p v-if="!state.review.roles.some(role => role.purchaseIncluded)">当前未选择纳入采购的家具角色，净新增数量均为 0。</p>
           </div>
           <div v-if="state.review && !historical && canReplacePreviousWizardLayout" class="wizard-replace wizard-replace--previous" data-testid="wizard-previous-layout">
-            <strong>检测到上次向导布局（{{ previousWizardFurnitureCount }} 件）</strong>
-            <p>可直接替换上次结果并生成新候选，无需先返回画布逐件删除。旧布局会保留到新一轮最终确认，中途退出不会丢失。</p>
-            <button type="button" data-testid="wizard-restart-replace" :disabled="busy || state.displayStatus === 'NEEDS_INFO'" @click="generateLayout(true)">替换上次布局并重新生成</button>
+            <strong>检测到向导生成布局（{{ previousWizardFurnitureCount }} 件）</strong>
+            <p>可直接生成新候选，无需先返回画布逐件删除。只替换本空间的向导家具，手工家具和其他空间保留；旧布局在新一轮最终确认前不会丢失。</p>
+            <button type="button" data-testid="wizard-restart-replace" :disabled="busy || state.displayStatus === 'NEEDS_INFO'" @click="generateLayout(true, true)">替换向导布局并重新生成</button>
           </div>
           <div v-if="state.review && !historical" class="wizard-generate">
             <div>

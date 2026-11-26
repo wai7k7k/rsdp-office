@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { MeetingWizardGroup, MeetingWizardGroupsResult, MeetingWizardLayoutCandidate, MeetingWizardLayoutCandidatesResult, MeetingWizardProductCandidate, MeetingWizardState, MeetingWizardValidationResult } from '~/types/meetingWizard'
-const props = defineProps<{ initialState: MeetingWizardState; initialCandidates?: MeetingWizardLayoutCandidate[]; existingFurniturePolicy?: 'ERROR'|'REPLACE_ZONE' }>()
+const props = defineProps<{ initialState: MeetingWizardState; initialCandidates?: MeetingWizardLayoutCandidate[]; existingFurniturePolicy?: 'ERROR'|'REPLACE_ZONE'|'REPLACE_WIZARD_LAYOUT' }>()
 const emit = defineEmits<{ close:[state:MeetingWizardState]; back:[]; applied:[result:MeetingWizardValidationResult]; progress:[state:MeetingWizardState] }>()
 const api=useOfficeApi(); const store=useOfficeStore(); const state=ref(JSON.parse(JSON.stringify(props.initialState)) as MeetingWizardState)
 const view=ref<'layouts'|'products'|'list'>(props.initialState.selectedLayoutId?'products':'layouts')

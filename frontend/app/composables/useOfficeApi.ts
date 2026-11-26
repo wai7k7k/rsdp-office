@@ -268,14 +268,14 @@ export function useOfficeApi() {
   }
 
   function generateMeetingWizardLayout(floorId: string, zoneId: string,
-    payload: { wizardRevision: number; canvasRevision: number; schemeToken: string | null; existingFurniturePolicy: 'ERROR' | 'REPLACE_ZONE' }): Promise<MeetingWizardLayoutCandidatesResult> {
+    payload: { wizardRevision: number; canvasRevision: number; schemeToken: string | null; existingFurniturePolicy: 'ERROR' | 'REPLACE_ZONE' | 'REPLACE_WIZARD_LAYOUT' }): Promise<MeetingWizardLayoutCandidatesResult> {
     return request('POST', meetingWizardPath(floorId, zoneId) + '/layout/candidates', payload)
   }
   function getMeetingWizardLayoutCandidates(floorId: string, zoneId: string): Promise<MeetingWizardLayoutCandidatesResult> {
     return request('GET', meetingWizardPath(floorId, zoneId) + '/layout/candidates')
   }
   function selectMeetingWizardLayout(floorId: string, zoneId: string,
-    payload: { wizardRevision: number; layoutId: string; existingFurniturePolicy: 'ERROR' | 'REPLACE_ZONE' }): Promise<MeetingWizardGroupsResult> {
+    payload: { wizardRevision: number; layoutId: string; existingFurniturePolicy: 'ERROR' | 'REPLACE_ZONE' | 'REPLACE_WIZARD_LAYOUT' }): Promise<MeetingWizardGroupsResult> {
     return request('PUT', meetingWizardPath(floorId, zoneId) + '/layout/selection', payload)
   }
   function getMeetingWizardGroups(floorId: string, zoneId: string): Promise<MeetingWizardGroupsResult> {

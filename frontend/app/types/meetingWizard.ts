@@ -136,7 +136,7 @@ export interface MeetingWizardState {
   schemeToken?: string | null
   appliedCanvasRevision?: number | null
   selectedLayoutId?: string | null
-  existingFurniturePolicy?: 'ERROR' | 'REPLACE_ZONE'
+  existingFurniturePolicy?: 'ERROR' | 'REPLACE_ZONE' | 'REPLACE_WIZARD_LAYOUT'
   space: { areaSquareMeters: number; areaBand: string; spaceFingerprint: string }
   issues: Array<{ code: string; severity: string; message: string }>
   availableActions: string[]

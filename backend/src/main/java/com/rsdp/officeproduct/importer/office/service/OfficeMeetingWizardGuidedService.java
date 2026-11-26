@@ -110,9 +110,10 @@ public class OfficeMeetingWizardGuidedService {
   revision(wizard,request.getWizardRevision());MeetingWizardValidationResultDto checked=validation(wizard,canvas);if(!checked.isCanConfirm())throw new BusinessException(409,"仍有必需家具或商品校验未通过，请调整后生成清单");
   OfficeMeetingWizardLayout layout=selectedLayout(wizard,wizard.getSelectedLayoutId());ArrayNode objects=json.valueToTree(canvas.getObjects());ArrayNode merged=json.createArrayNode();String policy=policy(wizard.getExistingFurniturePolicy());
   Set<String> replacedLineIds=new HashSet<>();
-  for(JsonNode item:objects){boolean zoneFurniture="furniture".equals(item.path("kind").asText())&&zoneId.equals(item.path("zoneId").asText());
-   if(!zoneFurniture)merged.add(item.deepCopy());else if(!"REPLACE_ZONE".equals(policy))throw new BusinessException(409,"当前空间已有家具，请明确确认替换后生成清单");
-   if(zoneFurniture){String oldLine=item.path("productSelection").path("cartLineId").asText("");replacedLineIds.add(oldLine.isBlank()?lineId(floorId,item.path("id").asText()):oldLine);}}
+  for(JsonNode item:objects){boolean zoneFurniture="furniture".equals(item.path("kind").asText())&&zoneId.equals(item.path("zoneId").asText());if(!zoneFurniture){merged.add(item.deepCopy());continue;}
+   boolean wizardFurniture=!item.path("meetingWizard").path("wizardId").asText().isBlank();boolean replace="REPLACE_ZONE".equals(policy)||("REPLACE_WIZARD_LAYOUT".equals(policy)&&wizardFurniture);
+   if(!replace){if("ERROR".equals(policy))throw new BusinessException(409,"当前空间已有家具，请明确确认替换后生成清单");merged.add(item.deepCopy());continue;}
+   String oldLine=item.path("productSelection").path("cartLineId").asText("");replacedLineIds.add(oldLine.isBlank()?lineId(floorId,item.path("id").asText()):oldLine);}
   ArrayNode modules=read(layout.getObjectsJson()).deepCopy();Map<String,OfficeMeetingWizardSelection> byGroup=selectionMap(wizard.getWizardId());List<OfficeCart> newLines=new ArrayList<>();
   Map<String,ObjectNode> currentSnapshots=new HashMap<>();Map<String,MeetingWizardGroupDto> groupsById=new HashMap<>();for(MeetingWizardGroupDto group:checked.getGroups())groupsById.put(group.getGroupId(),group);
   for(JsonNode module:modules){ObjectNode item=(ObjectNode)module;String roleCode=item.path("meetingWizard").path("roleCode").asText();String allocation=item.path("meetingWizard").path("allocation").asText();
@@ -228,8 +229,9 @@ public class OfficeMeetingWizardGuidedService {
   for(OfficeMeetingWizardSelection selection:selections.selectByWizard(wizard.getWizardId())){if(!valid.contains(selection.getConstraintFingerprint()))selections.deleteByGroup(wizard.getWizardId(),selection.getGroupId());
    else{selection.setLayoutId(layout.getLayoutId());selection.setUpdatedAt(LocalDateTime.now());selections.updateById(selection);}}}
  private ArrayNode retainedForPlanning(ArrayNode original,String zoneId,String policy){boolean any=false;for(JsonNode item:original)if("furniture".equals(item.path("kind").asText())&&zoneId.equals(item.path("zoneId").asText()))any=true;
-  if(any&&!"REPLACE_ZONE".equals(policy))throw new BusinessException(409,"当前空间已有家具。请明确确认替换本空间现有家具后再生成；其他空间不会受影响");if(!any||!"REPLACE_ZONE".equals(policy))return original;
-  ArrayNode retained=json.createArrayNode();for(JsonNode item:original)if(!("furniture".equals(item.path("kind").asText())&&zoneId.equals(item.path("zoneId").asText())))retained.add(item.deepCopy());return retained;}
+  if(any&&"ERROR".equals(policy))throw new BusinessException(409,"当前空间已有家具。请明确确认替换本空间现有家具后再生成；其他空间不会受影响");if(!any||"ERROR".equals(policy))return original;
+  ArrayNode retained=json.createArrayNode();for(JsonNode item:original){boolean zoneFurniture="furniture".equals(item.path("kind").asText())&&zoneId.equals(item.path("zoneId").asText());
+   boolean wizardFurniture=!item.path("meetingWizard").path("wizardId").asText().isBlank();if(!zoneFurniture||("REPLACE_WIZARD_LAYOUT".equals(policy)&&!wizardFurniture))retained.add(item.deepCopy());}return retained;}
  private ArrayNode modulesOnly(ArrayNode objects,String wizardId){ArrayNode result=json.createArrayNode();for(JsonNode item:objects)if(wizardId.equals(item.path("meetingWizard").path("wizardId").asText()))result.add(item.deepCopy());return result;}
  private ObjectNode metrics(ArrayNode modules,JsonNode requirements){ObjectNode result=json.createObjectNode();result.put("furnitureCount",modules.size());int seats=0;int observerSeats=0;
   for(JsonNode item:modules){String role=item.path("meetingWizard").path("roleCode").asText();if(role.contains("CHAIR")||"BAR_STOOL".equals(role))seats++;if("OBSERVER_CHAIR".equals(role))observerSeats++;
@@ -253,7 +255,7 @@ public class OfficeMeetingWizardGuidedService {
  private JsonNode zone(CanvasDto canvas,String zoneId){if(canvas==null)throw new BusinessException("当前楼层画布不存在");return MeetingWizardSpaceSupport.findZone(json.valueToTree(canvas.getObjects()),zoneId);}
  private void requireSpace(OfficeMeetingWizard wizard,JsonNode zone){if(!MeetingWizardSpaceSupport.fingerprint(json,zone).equals(wizard.getSpaceFingerprint()))throw new BusinessException(409,"空间几何或现场约束已变化，请重新核对");}
  private String fingerprint(OfficeMeetingWizard wizard){return MeetingWizardSpaceSupport.sha256(wizard.getRuleVersion()+"\n"+wizard.getSpaceFingerprint()+"\n"+rules.canonical(read(wizard.getAnswersJson()))+"\n"+rules.canonical(read(wizard.getRequirementsJson())));}
- private String policy(String value){String result=value==null||value.isBlank()?"ERROR":value;if(!List.of("ERROR","REPLACE_ZONE").contains(result))throw new BusinessException("现有家具处理策略无效");return result;}
+ private String policy(String value){String result=value==null||value.isBlank()?"ERROR":value;if(!List.of("ERROR","REPLACE_ZONE","REPLACE_WIZARD_LAYOUT").contains(result))throw new BusinessException("现有家具处理策略无效");return result;}
  private String lineId(String floorId,String furnitureId){return "module-"+UUID.nameUUIDFromBytes((floorId+":"+furnitureId).getBytes(StandardCharsets.UTF_8));}
  private String roleName(String code){return Map.of("MAIN_TABLE","主桌","HIGH_TABLE","高桌","VISITOR_CHAIR","访客椅","MAIN_CHAIR","主桌会议椅","VIDEO_CHAIR","视频会议椅","BAR_STOOL","吧凳","OBSERVER_CHAIR","旁听椅","OBSERVER_DESK_PLACE","旁听条桌位").getOrDefault(code,code);}
  @SuppressWarnings("unchecked") private <T extends JsonNode> T read(String value){if(value==null||value.isBlank())return null;try{return (T)json.readTree(value);}catch(JsonProcessingException error){throw new BusinessException("向导草稿无法读取",error);}}

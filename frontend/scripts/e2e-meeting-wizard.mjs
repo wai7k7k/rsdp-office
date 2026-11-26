@@ -281,7 +281,7 @@ try {
       const payload = request.postDataJSON()
       assert.equal(payload.wizardRevision, wizard.revision)
       if (conflictNextLayout && payload.existingFurniturePolicy === 'ERROR') return route.fulfill({ status: 409, json: { code: 409, message: '当前空间已有家具。请明确确认替换本空间现有家具后再生成；其他空间不会受影响' } })
-      assert.equal(payload.existingFurniturePolicy, 'REPLACE_ZONE'); conflictNextLayout = false
+      assert.ok(['REPLACE_ZONE', 'REPLACE_WIZARD_LAYOUT'].includes(payload.existingFurniturePolicy)); conflictNextLayout = false
       wizard.generatedObjects = generateObjects(); wizard.selections = {}
       candidateGenerations++
       wizard.existingFurniturePolicy = payload.existingFurniturePolicy
@@ -321,7 +321,8 @@ try {
     if (pathname === wizardPath + '/confirm' && method === 'POST') {
       wizard.status = 'COMPLETED'; wizard.canvasRevision = 2; wizard.schemeToken = 'MEETING-LAYOUT-SCHEME'; wizard.appliedCanvasRevision = 2; wizard.revision++
       const bound = wizard.generatedObjects.map(item => { const selected = wizard.selections[item.meetingWizard.roleCode]; return selected ? { ...item, productId: selected.match.product.id, productSelection: selected.match } : item })
-      const objects = [...canvasObjects.filter(item => !(item.kind === 'furniture' && item.zoneId === 'MEETING-ROOM')), ...bound]
+      const manual = { id: 'MANUAL-KEEP', kind: 'furniture', zoneId: 'MEETING-ROOM', productId: '', x: 100, y: 100, w: 300, h: 300, rotation: 0, layoutConfirmed: false }
+      const objects = [...canvasObjects.filter(item => !(item.kind === 'furniture' && item.zoneId === 'MEETING-ROOM')), ...bound, manual]
       canvasObjects = objects
       const canvas = { canvasId: 2, projectId: 'OFFICE-PROJECT-001', revision: 2, schemeToken: wizard.schemeToken, mode: 'design', designZoneId: 'MEETING-ROOM', objects, files: [], blank: false }
       return route.fulfill({ json: { code: 200, data: validationResult(canvas) } })
@@ -511,6 +512,7 @@ try {
   await page.getByTestId('wizard-restart-replace').click()
   await page.getByTestId('wizard-layout-card').first().waitFor()
   assert.equal(candidateGenerations, generationsBeforeRestart + 1)
+  assert.equal(wizard.existingFurniturePolicy, 'REPLACE_WIZARD_LAYOUT')
   assert.equal(canvasWrites, 0, '第二轮生成候选仍不得额外写正式画布')
   assert.equal(await page.locator('[data-id^="MWF-"]').count(), 7, '新一轮最终确认前保留上一轮正式布局')
   const closedRefresh = page.waitForResponse(response => response.url().endsWith('/meeting-wizard') && response.request().method() === 'GET')

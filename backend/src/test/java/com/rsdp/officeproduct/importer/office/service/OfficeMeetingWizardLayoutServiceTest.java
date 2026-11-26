@@ -271,6 +271,27 @@ class OfficeMeetingWizardLayoutServiceTest {
         verify(carts, never()).deleteById(any(java.io.Serializable.class));
         verify(carts, never()).deleteByZone(any(), any());
     }
+    @Test void guidedReplaceWizardLayoutPreservesManualFurniture() {
+        current.set(canvas(7, "SCHEME", true));
+        java.util.Map<String, Object> oldWizard = new java.util.LinkedHashMap<>();
+        oldWizard.put("id", "OLD-WIZARD"); oldWizard.put("kind", "furniture"); oldWizard.put("zoneId", "ZONE-1");
+        oldWizard.put("productId", ""); oldWizard.put("x", 800); oldWizard.put("y", 800); oldWizard.put("w", 500); oldWizard.put("h", 500);
+        oldWizard.put("rotation", 0); oldWizard.put("layoutConfirmed", true); oldWizard.put("meetingWizard", Map.of("wizardId", "MW-1"));
+        current.get().getObjects().add(oldWizard);
+
+        var generated = guided.generate("FLOOR-1", "ZONE-1", request("REPLACE_WIZARD_LAYOUT"));
+        assertFalse(generated.getCandidates().isEmpty());
+        var selection = new com.rsdp.officeproduct.importer.office.dto.MeetingWizardLayoutSelectionRequest();
+        selection.setWizardRevision(wizard.getRevision()); selection.setLayoutId(generated.getCandidates().get(0).getLayoutId());
+        selection.setExistingFurniturePolicy("REPLACE_WIZARD_LAYOUT"); guided.selectLayout("FLOOR-1", "ZONE-1", selection);
+        selectProduct("MAIN_TABLE", "TABLE"); selectProduct("MAIN_CHAIR", "CHAIR");
+        var revision = new com.rsdp.officeproduct.importer.office.dto.MeetingWizardWizardRevisionRequest();
+        revision.setWizardRevision(wizard.getRevision()); guided.confirm("FLOOR-1", "ZONE-1", revision);
+
+        assertTrue(current.get().getObjects().stream().anyMatch(item -> item instanceof Map<?, ?> map && "OLD-FURNITURE".equals(map.get("id"))));
+        assertTrue(current.get().getObjects().stream().noneMatch(item -> item instanceof Map<?, ?> map && "OLD-WIZARD".equals(map.get("id"))));
+        verify(carts, never()).deleteByZone(any(), any());
+    }
     @Test void generatesFormalLayoutPersistsSelectingGroupsAndIsIdempotent() {
         MeetingWizardLayoutRequest initialRequest = request("ERROR");
         MeetingWizardLayoutResultDto result = service.generateLayout("FLOOR-1", "ZONE-1", initialRequest);
