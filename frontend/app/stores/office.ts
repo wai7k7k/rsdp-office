@@ -402,6 +402,11 @@ export const useOfficeStore = defineStore('office', {
       localStorage.setItem(storageKey(this.workspaceId), JSON.stringify(payload))
     },
 
+    schemeCanvasVersion(floorId: string) {
+      if (!this.apiReady || this.workspaceId !== floorId) throw new Error('当前楼层画布不可用')
+      return { revision: this.canvasRevision, schemeToken: this.schemeToken }
+    },
+
     async flushSchemeCanvas(floorId: string) {
       await cartMutationQueue.catch(() => undefined)
       if (!this.apiReady || this.workspaceId !== floorId || !canEditFloor(floorId)) throw new Error('当前楼层画布不可保存')

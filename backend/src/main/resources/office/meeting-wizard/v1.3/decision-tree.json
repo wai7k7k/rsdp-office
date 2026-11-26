@@ -1,0 +1,1215 @@
+{
+  "version": "V1.3",
+  "source": "会议空间决策卡_V1.3_横向决策树.xlsx",
+  "scope": "第一阶段：微型/小型/中型的圆桌、正式、视频和高桌分支；仅包含原表实际存在的分支",
+  "initialNodeId": "usage",
+  "nodes": {
+    "usage": {
+      "type": "CHOICE",
+      "title": "主要用途",
+      "stepType": "主要用途",
+      "options": [
+        {
+          "id": "ROUND_TABLE",
+          "label": "圆桌洽谈",
+          "usage": "ROUND_TABLE",
+          "areaBands": [
+            "MICRO",
+            "SMALL"
+          ],
+          "nextByAreaBand": {
+            "MICRO": "micro_round_table_001",
+            "SMALL": "small_round_table_001"
+          }
+        },
+        {
+          "id": "VIDEO_MEETING",
+          "label": "视频会议",
+          "usage": "VIDEO_MEETING",
+          "areaBands": [
+            "MICRO",
+            "SMALL",
+            "MEDIUM"
+          ],
+          "nextByAreaBand": {
+            "MICRO": "micro_video_meeting_001",
+            "SMALL": "small_video_meeting_001",
+            "MEDIUM": "medium_video_meeting_001"
+          }
+        },
+        {
+          "id": "HIGH_TABLE",
+          "label": "高桌讨论",
+          "usage": "HIGH_TABLE",
+          "areaBands": [
+            "MICRO",
+            "SMALL",
+            "MEDIUM"
+          ],
+          "nextByAreaBand": {
+            "MICRO": "micro_high_table_001",
+            "SMALL": "small_high_table_001",
+            "MEDIUM": "medium_high_table_001"
+          }
+        },
+        {
+          "id": "FORMAL_MEETING",
+          "label": "正式会议",
+          "usage": "FORMAL_MEETING",
+          "areaBands": [
+            "SMALL",
+            "MEDIUM"
+          ],
+          "nextByAreaBand": {
+            "SMALL": "small_formal_meeting_001",
+            "MEDIUM": "medium_formal_meeting_001"
+          }
+        }
+      ]
+    },
+    "micro_round_table_001": {
+      "id": "micro_round_table_001",
+      "type": "CHOICE",
+      "title": "主家具款式",
+      "stepType": "主家具款式",
+      "options": [
+        {
+          "id": "OPT-13780EE0F3FD",
+          "label": "柱式底座小圆桌",
+          "next": "micro_round_table_002"
+        },
+        {
+          "id": "OPT-D4BB2E7548AD",
+          "label": "星形底座小圆桌",
+          "next": "micro_round_table_003"
+        }
+      ]
+    },
+    "micro_round_table_002": {
+      "id": "micro_round_table_002",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-779EDDAA3767",
+          "label": "网背访客椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-20B66967A6EA",
+          "label": "塑壳访客椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "micro_round_table_003": {
+      "id": "micro_round_table_003",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-7739B71EC823",
+          "label": "网背访客椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-FC0549D53E02",
+          "label": "塑壳访客椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "micro_video_meeting_001": {
+      "id": "micro_video_meeting_001",
+      "type": "CHOICE",
+      "title": "主家具款式",
+      "stepType": "主家具款式",
+      "options": [
+        {
+          "id": "OPT-25F7C3F3267B",
+          "label": "紧凑弧边朝屏桌",
+          "next": "micro_video_meeting_002"
+        },
+        {
+          "id": "OPT-4C5881C782CE",
+          "label": "圆桌配屏",
+          "next": "micro_video_meeting_003"
+        }
+      ]
+    },
+    "micro_video_meeting_002": {
+      "id": "micro_video_meeting_002",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-4CE30A60E237",
+          "label": "可转向会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-1CD435FD2196",
+          "label": "固定脚会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "micro_video_meeting_003": {
+      "id": "micro_video_meeting_003",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-6895413B5725",
+          "label": "可转向会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-8060C67CCD36",
+          "label": "固定脚会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "micro_high_table_001": {
+      "id": "micro_high_table_001",
+      "type": "CHOICE",
+      "title": "主家具款式",
+      "stepType": "主家具款式",
+      "options": [
+        {
+          "id": "OPT-FED7DCD1549E",
+          "label": "靠墙窄高桌",
+          "next": "micro_high_table_002"
+        },
+        {
+          "id": "OPT-AF1F47CDB607",
+          "label": "独立吧高桌",
+          "next": "micro_high_table_003"
+        }
+      ]
+    },
+    "micro_high_table_002": {
+      "id": "micro_high_table_002",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-D27BD45ED115",
+          "label": "全程站谈",
+          "next": "REVIEW",
+          "effects": {
+            "standingOnly": true
+          }
+        },
+        {
+          "id": "OPT-85B96706D584",
+          "label": "无靠背吧凳",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-930EDDE396F8",
+          "label": "低靠背吧椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "micro_high_table_003": {
+      "id": "micro_high_table_003",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-935EE987CDE8",
+          "label": "全程站谈",
+          "next": "REVIEW",
+          "effects": {
+            "standingOnly": true
+          }
+        },
+        {
+          "id": "OPT-A23432FE259F",
+          "label": "无靠背吧凳",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-BCD7CF678DCF",
+          "label": "低靠背吧椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "small_round_table_001": {
+      "id": "small_round_table_001",
+      "type": "CHOICE",
+      "title": "主家具款式",
+      "stepType": "主家具款式",
+      "options": [
+        {
+          "id": "OPT-52FCA19CEE26",
+          "label": "柱式底座小圆桌",
+          "next": "small_round_table_002"
+        },
+        {
+          "id": "OPT-A12917C71331",
+          "label": "星形底座小圆桌",
+          "next": "small_round_table_003"
+        }
+      ]
+    },
+    "small_round_table_002": {
+      "id": "small_round_table_002",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-C77AD8A78A02",
+          "label": "网背访客椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-AE273688F18B",
+          "label": "塑壳访客椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-54D3E8710B06",
+          "label": "软包洽谈椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "small_round_table_003": {
+      "id": "small_round_table_003",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-86CA7DFD7107",
+          "label": "网背访客椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-4AF266FF1662",
+          "label": "塑壳访客椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-7EE0AE264587",
+          "label": "软包洽谈椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "small_formal_meeting_001": {
+      "id": "small_formal_meeting_001",
+      "type": "CHOICE",
+      "title": "主家具款式",
+      "stepType": "主家具款式",
+      "options": [
+        {
+          "id": "OPT-2AEFD9002C7E",
+          "label": "双侧对坐矩形桌",
+          "next": "small_formal_meeting_002"
+        },
+        {
+          "id": "OPT-BF1C7A66ADBF",
+          "label": "预留端席矩形桌",
+          "next": "small_formal_meeting_003"
+        }
+      ]
+    },
+    "small_formal_meeting_002": {
+      "id": "small_formal_meeting_002",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-F57D3DDAD672",
+          "label": "窄身网背会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-0B7F6E2E1D5E",
+          "label": "紧凑软包会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "small_formal_meeting_003": {
+      "id": "small_formal_meeting_003",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-7C581FB82A5D",
+          "label": "窄身网背会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-1FC80A4F9041",
+          "label": "紧凑软包会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "small_video_meeting_001": {
+      "id": "small_video_meeting_001",
+      "type": "CHOICE",
+      "title": "主家具款式",
+      "stepType": "主家具款式",
+      "options": [
+        {
+          "id": "OPT-A21059823454",
+          "label": "紧凑弧边朝屏桌",
+          "next": "small_video_meeting_002"
+        },
+        {
+          "id": "OPT-4243E708E6C7",
+          "label": "小船型会议桌",
+          "next": "small_video_meeting_003"
+        }
+      ]
+    },
+    "small_video_meeting_002": {
+      "id": "small_video_meeting_002",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-385C7E98B078",
+          "label": "可转向会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-C7A07C70F635",
+          "label": "固定脚会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "small_video_meeting_003": {
+      "id": "small_video_meeting_003",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-BC3415CF04DF",
+          "label": "可转向会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-CDF9AA9608C1",
+          "label": "固定脚会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "small_high_table_001": {
+      "id": "small_high_table_001",
+      "type": "CHOICE",
+      "title": "主家具款式",
+      "stepType": "主家具款式",
+      "options": [
+        {
+          "id": "OPT-672EC186C15A",
+          "label": "靠墙直线高桌",
+          "next": "small_high_table_002"
+        },
+        {
+          "id": "OPT-B1506F56FB15",
+          "label": "独立直线高桌",
+          "next": "small_high_table_003"
+        }
+      ]
+    },
+    "small_high_table_002": {
+      "id": "small_high_table_002",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-08407E7391E7",
+          "label": "全程站谈",
+          "next": "REVIEW",
+          "effects": {
+            "standingOnly": true
+          }
+        },
+        {
+          "id": "OPT-94005171418E",
+          "label": "低靠背吧椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-E6C31BADB0DE",
+          "label": "无靠背吧凳",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "small_high_table_003": {
+      "id": "small_high_table_003",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-259F481E32ED",
+          "label": "全程站谈",
+          "next": "REVIEW",
+          "effects": {
+            "standingOnly": true
+          }
+        },
+        {
+          "id": "OPT-27A03A5A3569",
+          "label": "低靠背吧椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-AE14CD7C4981",
+          "label": "无靠背吧凳",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "medium_formal_meeting_001": {
+      "id": "medium_formal_meeting_001",
+      "type": "CHOICE",
+      "title": "主家具款式",
+      "stepType": "主家具款式",
+      "options": [
+        {
+          "id": "OPT-946F179E0918",
+          "label": "双侧对坐矩形桌",
+          "next": "medium_formal_meeting_002"
+        },
+        {
+          "id": "OPT-6ED246C84137",
+          "label": "带端席矩形主桌",
+          "next": "medium_formal_meeting_009"
+        }
+      ]
+    },
+    "medium_formal_meeting_002": {
+      "id": "medium_formal_meeting_002",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-1B8E251CA8CC",
+          "label": "中背网背会议椅",
+          "next": "medium_formal_meeting_003"
+        },
+        {
+          "id": "OPT-2D7D75204D38",
+          "label": "软包扶手会议椅",
+          "next": "medium_formal_meeting_006"
+        }
+      ]
+    },
+    "medium_formal_meeting_003": {
+      "id": "medium_formal_meeting_003",
+      "type": "CHOICE",
+      "title": "旁听配置",
+      "stepType": "旁听配置",
+      "options": [
+        {
+          "id": "OPT-DC738F1D057C",
+          "label": "只设主桌席",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-9A4717BC5342",
+          "label": "增设旁听椅",
+          "next": "medium_formal_meeting_004"
+        },
+        {
+          "id": "OPT-3D0B74C8C370",
+          "label": "旁听椅加条桌",
+          "next": "medium_formal_meeting_005"
+        }
+      ]
+    },
+    "medium_formal_meeting_004": {
+      "id": "medium_formal_meeting_004",
+      "type": "CHOICE",
+      "title": "旁听座具",
+      "stepType": "旁听座具",
+      "options": [
+        {
+          "id": "OPT-4757EB8BBB58",
+          "label": "轻型塑壳旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-50980BFE0FEA",
+          "label": "网背旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "medium_formal_meeting_005": {
+      "id": "medium_formal_meeting_005",
+      "type": "CHOICE",
+      "title": "旁听座具",
+      "stepType": "旁听座具",
+      "options": [
+        {
+          "id": "OPT-FCAA403C4B7D",
+          "label": "轻型塑壳旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-5D1CD15AA45E",
+          "label": "网背旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "medium_formal_meeting_006": {
+      "id": "medium_formal_meeting_006",
+      "type": "CHOICE",
+      "title": "旁听配置",
+      "stepType": "旁听配置",
+      "options": [
+        {
+          "id": "OPT-22A531F43834",
+          "label": "只设主桌席",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-2AFA10EDE47B",
+          "label": "增设旁听椅",
+          "next": "medium_formal_meeting_007"
+        },
+        {
+          "id": "OPT-93A33C2E907B",
+          "label": "旁听椅加条桌",
+          "next": "medium_formal_meeting_008"
+        }
+      ]
+    },
+    "medium_formal_meeting_007": {
+      "id": "medium_formal_meeting_007",
+      "type": "CHOICE",
+      "title": "旁听座具",
+      "stepType": "旁听座具",
+      "options": [
+        {
+          "id": "OPT-99DD165757ED",
+          "label": "轻型塑壳旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-C9D2A5D71972",
+          "label": "网背旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "medium_formal_meeting_008": {
+      "id": "medium_formal_meeting_008",
+      "type": "CHOICE",
+      "title": "旁听座具",
+      "stepType": "旁听座具",
+      "options": [
+        {
+          "id": "OPT-2666162E67C4",
+          "label": "轻型塑壳旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-CA2C7F4E9D8C",
+          "label": "网背旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "medium_formal_meeting_009": {
+      "id": "medium_formal_meeting_009",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-345D93E41F77",
+          "label": "中背网背会议椅",
+          "next": "medium_formal_meeting_010"
+        },
+        {
+          "id": "OPT-55E323057226",
+          "label": "软包扶手会议椅",
+          "next": "medium_formal_meeting_013"
+        }
+      ]
+    },
+    "medium_formal_meeting_010": {
+      "id": "medium_formal_meeting_010",
+      "type": "CHOICE",
+      "title": "旁听配置",
+      "stepType": "旁听配置",
+      "options": [
+        {
+          "id": "OPT-5C14F318804E",
+          "label": "只设主桌席",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-69FEC0E55F6C",
+          "label": "增设旁听椅",
+          "next": "medium_formal_meeting_011"
+        },
+        {
+          "id": "OPT-3DE921D84BD0",
+          "label": "旁听椅加条桌",
+          "next": "medium_formal_meeting_012"
+        }
+      ]
+    },
+    "medium_formal_meeting_011": {
+      "id": "medium_formal_meeting_011",
+      "type": "CHOICE",
+      "title": "旁听座具",
+      "stepType": "旁听座具",
+      "options": [
+        {
+          "id": "OPT-D371EE3E0BCD",
+          "label": "轻型塑壳旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-143A55AADA8B",
+          "label": "网背旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "medium_formal_meeting_012": {
+      "id": "medium_formal_meeting_012",
+      "type": "CHOICE",
+      "title": "旁听座具",
+      "stepType": "旁听座具",
+      "options": [
+        {
+          "id": "OPT-D40CE419AABC",
+          "label": "轻型塑壳旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-4F2D66D9B65F",
+          "label": "网背旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "medium_formal_meeting_013": {
+      "id": "medium_formal_meeting_013",
+      "type": "CHOICE",
+      "title": "旁听配置",
+      "stepType": "旁听配置",
+      "options": [
+        {
+          "id": "OPT-96F2C2FA5D07",
+          "label": "只设主桌席",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-E2B856A37055",
+          "label": "增设旁听椅",
+          "next": "medium_formal_meeting_014"
+        },
+        {
+          "id": "OPT-1366945E60FF",
+          "label": "旁听椅加条桌",
+          "next": "medium_formal_meeting_015"
+        }
+      ]
+    },
+    "medium_formal_meeting_014": {
+      "id": "medium_formal_meeting_014",
+      "type": "CHOICE",
+      "title": "旁听座具",
+      "stepType": "旁听座具",
+      "options": [
+        {
+          "id": "OPT-80286EEE0F63",
+          "label": "轻型塑壳旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-C7E4191BFDE9",
+          "label": "网背旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "medium_formal_meeting_015": {
+      "id": "medium_formal_meeting_015",
+      "type": "CHOICE",
+      "title": "旁听座具",
+      "stepType": "旁听座具",
+      "options": [
+        {
+          "id": "OPT-70BAE6710327",
+          "label": "轻型塑壳旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-7DBB6588D6E0",
+          "label": "网背旁听椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "medium_video_meeting_001": {
+      "id": "medium_video_meeting_001",
+      "type": "CHOICE",
+      "title": "主家具款式",
+      "stepType": "主家具款式",
+      "options": [
+        {
+          "id": "OPT-183786C6A5B3",
+          "label": "单侧弧桌",
+          "next": "medium_video_meeting_002"
+        },
+        {
+          "id": "OPT-62779D88D8A4",
+          "label": "双侧船型桌",
+          "next": "medium_video_meeting_003"
+        }
+      ]
+    },
+    "medium_video_meeting_002": {
+      "id": "medium_video_meeting_002",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-A1E7675BF26B",
+          "label": "可转向会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-17189CB21ECF",
+          "label": "固定脚会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "medium_video_meeting_003": {
+      "id": "medium_video_meeting_003",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-639E8134EF03",
+          "label": "可转向会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-9D53B7BC0957",
+          "label": "固定脚会议椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "medium_high_table_001": {
+      "id": "medium_high_table_001",
+      "type": "CHOICE",
+      "title": "主家具款式",
+      "stepType": "主家具款式",
+      "options": [
+        {
+          "id": "OPT-D02C8D467987",
+          "label": "独立围站高桌",
+          "next": "medium_high_table_002"
+        },
+        {
+          "id": "OPT-F1E4C028746F",
+          "label": "沿边单侧高桌",
+          "next": "medium_high_table_003"
+        }
+      ]
+    },
+    "medium_high_table_002": {
+      "id": "medium_high_table_002",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-7DE795916DB5",
+          "label": "全程站谈",
+          "next": "REVIEW",
+          "effects": {
+            "standingOnly": true
+          }
+        },
+        {
+          "id": "OPT-64A5EB5E7294",
+          "label": "低靠背吧椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-EF9A8CFE581C",
+          "label": "无靠背吧凳",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    },
+    "medium_high_table_003": {
+      "id": "medium_high_table_003",
+      "type": "CHOICE",
+      "title": "座具搭配",
+      "stepType": "座具搭配",
+      "options": [
+        {
+          "id": "OPT-60C99C5CC880",
+          "label": "全程站谈",
+          "next": "REVIEW",
+          "effects": {
+            "standingOnly": true
+          }
+        },
+        {
+          "id": "OPT-6D42E4FA86F3",
+          "label": "低靠背吧椅",
+          "next": "REVIEW"
+        },
+        {
+          "id": "OPT-DC813B553BF1",
+          "label": "无靠背吧凳",
+          "next": "REVIEW"
+        },
+        {
+          "id": "SYSTEM_PREFERENCE",
+          "label": "这项偏好由你搭配",
+          "next": "REVIEW",
+          "effects": {
+            "systemPreference": true
+          }
+        }
+      ]
+    }
+  },
+  "branches": {
+    "MICRO:ROUND_TABLE": {
+      "areaBand": "MICRO",
+      "usage": "ROUND_TABLE",
+      "usageLabel": "圆桌洽谈",
+      "category": "完整会议桌",
+      "rootNodeId": "micro_round_table_001",
+      "trialSeatText": "可先试排 2 个围坐席。",
+      "reviewQuestions": "微型 · 圆桌洽谈｜核对人数、原有家具与现场条件 1. 平时及最多各几人围坐？谁要用电脑？ 2. 原桌椅准备保留、移动，还是清空换新？ 3. 选定桌径后，门侧开门、入席和拉椅是否够宽？",
+      "matchNote": "确认本行答复、采购范围与硬条件，按实际可售规格复排通过后推荐。"
+    },
+    "MICRO:VIDEO_MEETING": {
+      "areaBand": "MICRO",
+      "usage": "VIDEO_MEETING",
+      "usageLabel": "视频会议",
+      "category": "完整会议桌",
+      "rootNodeId": "micro_video_meeting_001",
+      "trialSeatText": "可先试排 2 个本地席。",
+      "reviewQuestions": "微型 · 视频会议｜核对人数、原有家具与现场条件 1. 本地有几人用桌、几人需同时入镜？ 2. 现有屏幕、镜头和收音设备分别在哪里？ 3. 哪些桌椅或设备要保留，本次采购哪些？",
+      "matchNote": "确认本行答复、采购范围与硬条件，按实际可售规格复排通过后推荐。"
+    },
+    "MICRO:HIGH_TABLE": {
+      "areaBand": "MICRO",
+      "usage": "HIGH_TABLE",
+      "usageLabel": "高桌讨论",
+      "category": "完整会议桌",
+      "rootNodeId": "micro_high_table_001",
+      "trialSeatText": "可先试排 2 个使用位，吧凳按需。",
+      "reviewQuestions": "微型 · 高桌讨论｜已选全程站谈，吧凳计 0 把 1. 最多几人同时用这张高桌？ 2. 是否保留原高桌？桌边、门扇和通道有何限制？ 3. 本次只买高桌，还是还要看板等配套？",
+      "matchNote": "全程站谈，吧凳计 0 把。确认实际站位、通道及采购条件后匹配高桌。"
+    },
+    "SMALL:ROUND_TABLE": {
+      "areaBand": "SMALL",
+      "usage": "ROUND_TABLE",
+      "usageLabel": "圆桌洽谈",
+      "category": "完整会议桌",
+      "rootNodeId": "small_round_table_001",
+      "trialSeatText": "可先试排 4 席围坐。",
+      "reviewQuestions": "小型 · 圆桌洽谈｜核对人数、原有家具与现场条件 1. 同时围坐几人？每位需要多大的作业桌面？ 2. 哪些原桌椅会保留，是否限制每把椅子的宽度？ 3. 四周都能入席吗？哪一面需要留通道？",
+      "matchNote": "确认本行答复、采购范围与硬条件，按实际可售规格复排通过后推荐。"
+    },
+    "SMALL:FORMAL_MEETING": {
+      "areaBand": "SMALL",
+      "usage": "FORMAL_MEETING",
+      "usageLabel": "正式会议",
+      "category": "完整会议桌",
+      "rootNodeId": "small_formal_meeting_001",
+      "trialSeatText": "可从 4 个主桌席试排。",
+      "reviewQuestions": "小型 · 正式会议｜核对人数、原有家具与现场条件 1. 通常几人围桌，最多同时几人？ 2. 主持人需要端席吗，哪些人会用电脑？ 3. 现有桌椅要保留哪些，门从哪一侧开启？",
+      "matchNote": "确认本行答复、采购范围与硬条件，按实际可售规格复排通过后推荐。"
+    },
+    "SMALL:VIDEO_MEETING": {
+      "areaBand": "SMALL",
+      "usage": "VIDEO_MEETING",
+      "usageLabel": "视频会议",
+      "category": "完整会议桌",
+      "rootNodeId": "small_video_meeting_001",
+      "trialSeatText": "弧边桌可先试 3 席，小船型桌可先试 4 席。",
+      "reviewQuestions": "小型 · 视频会议｜核对人数、原有家具与现场条件 1. 到场几人？哪些席位必须同时入镜？ 2. 除视频外，平时也要面对面交谈吗？ 3. 屏幕和镜头在哪一端，门侧还能拉椅吗？",
+      "matchNote": "确认本行答复、采购范围与硬条件，按实际可售规格复排通过后推荐。"
+    },
+    "SMALL:HIGH_TABLE": {
+      "areaBand": "SMALL",
+      "usage": "HIGH_TABLE",
+      "usageLabel": "高桌讨论",
+      "category": "完整会议桌",
+      "rootNodeId": "small_high_table_001",
+      "trialSeatText": "可先试排 4 个使用位，坐席另核。",
+      "reviewQuestions": "小型 · 高桌讨论｜已选全程站谈，吧凳计 0 把 1. 平时与高峰各有几人同时使用？ 2. 有要保留的桌凳吗？桌下净高与通道如何？ 3. 本次只买高桌，还是还要看板等配套？",
+      "matchNote": "全程站谈，吧凳计 0 把。确认实际站位、通道及采购条件后匹配高桌。"
+    },
+    "MEDIUM:FORMAL_MEETING": {
+      "areaBand": "MEDIUM",
+      "usage": "FORMAL_MEETING",
+      "usageLabel": "正式会议",
+      "category": "完整会议桌",
+      "rootNodeId": "medium_formal_meeting_001",
+      "trialSeatText": "可从 8 个主桌席试排。旁听另计。",
+      "reviewQuestions": "中型 · 正式会议｜核对主桌席与桌边空间 1. 主桌同时几人，端席几人，哪些人需用电脑？ 2. 保留哪些家具？桌脚、门扇、通道及搬入条件如何？ 3. 需要预留哪些电源或过线位置？",
+      "matchNote": "确认本行答复、采购范围与硬条件，按实际可售规格复排通过后推荐。"
+    },
+    "MEDIUM:VIDEO_MEETING": {
+      "areaBand": "MEDIUM",
+      "usage": "VIDEO_MEETING",
+      "usageLabel": "视频会议",
+      "category": "完整会议桌",
+      "rootNodeId": "medium_video_meeting_001",
+      "trialSeatText": "可先试单侧弧桌 4 席或船型桌 8 席。",
+      "reviewQuestions": "中型 · 视频会议｜核对人数、原有家具与现场条件 1. 主用和高峰各有几位本地使用者，谁要入镜？ 2. 以共同看屏为主，还是也要两侧对谈？ 3. 镜头、麦克风与电源点在哪？是否沿用原设备？",
+      "matchNote": "确认本行答复、采购范围与硬条件，按实际可售规格复排通过后推荐。"
+    },
+    "MEDIUM:HIGH_TABLE": {
+      "areaBand": "MEDIUM",
+      "usage": "HIGH_TABLE",
+      "usageLabel": "高桌讨论",
+      "category": "完整会议桌",
+      "rootNodeId": "medium_high_table_001",
+      "trialSeatText": "可先试排 6 个使用位，按同时需坐人数配凳。",
+      "reviewQuestions": "中型 · 高桌讨论｜已选全程站谈，吧凳计 0 把 1. 最多几人同时到这张高桌讨论？ 2. 公共区的活动边界、看板和主要通道在哪里？ 3. 本次只买高桌，还是还要看板等配套？",
+      "matchNote": "全程站谈，吧凳计 0 把。确认实际站位、通道及采购条件后匹配高桌。"
+    }
+  }
+}

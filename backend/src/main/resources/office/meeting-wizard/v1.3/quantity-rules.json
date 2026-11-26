@@ -1,0 +1,9 @@
+{
+  "version": "V1.3",
+  "usageRoles": {
+    "ROUND_TABLE": { "tableRole": "MAIN_TABLE", "seatRole": "VISITOR_CHAIR" },
+    "FORMAL_MEETING": { "tableRole": "MAIN_TABLE", "seatRole": "MAIN_CHAIR" },
+    "VIDEO_MEETING": { "tableRole": "MAIN_TABLE", "seatRole": "VIDEO_CHAIR" },
+    "HIGH_TABLE": { "tableRole": "HIGH_TABLE", "seatRole": "BAR_STOOL" }
+  }
+}

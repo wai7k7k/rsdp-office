@@ -53,8 +53,18 @@ public class OfficeProposalConfirmationService {
             }
             if (!"furniture".equals(item.path("kind").asText())) continue;
             furnitureCount++;
+            if (!item.path("layoutConfirmed").asBoolean()) {
+                throw new BusinessException("请先确认全部排版，并为家具绑定有效的已报价商品变体");
+            }
+            // 向导中的复用/明确不采购模块仍保留在方案画布，但不制造新购清单，也不要求虚构 SKU。
+            if (!MeetingWizardModuleSupport.requiresProcurement(item)) {
+                if (!office.isVerifiedNonPurchaseWizardModule(floorId, canvas.getRevision(), item)) {
+                    throw new BusinessException("向导复用或不采购状态未通过服务端布局核验");
+                }
+                continue;
+            }
             JsonNode product = item.path("productSelection").path("product");
-            if (!item.path("layoutConfirmed").asBoolean() || product.path("rspuId").asText().isBlank()
+            if (product.path("rspuId").asText().isBlank()
                 || product.path("id").asText().isBlank() || !product.path("id").asText().equals(item.path("productId").asText())
                 || OfficeProductMatching.positive(product.get("price")) == null) {
                 throw new BusinessException("请先确认全部排版，并为家具绑定有效的已报价商品变体");

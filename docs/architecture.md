@@ -269,3 +269,11 @@ Office 从主库读取 `rspu_variant.dimensions` 中的毫米尺寸，旧 `width
 RENDER-004 更新：RenderProductReferences 按有效商品的 rspuId 从 image_assets 读取公共/当前变体图片，主图优先、内容去重、每款最多 4 个角度；每款参考块合图后仍限制为两板。版本 selected-products-multiview-v2，保存每张来源与摘要及实际使用张数。provider 第一张图片改为 RenderSceneGuide 的无文字立体代理图，原 referencePng 仅供平面核对；实际引导 URL 随任务保存并响应 layoutGuideUrl。正向与负向提示共同限定完整场景，不能将图纸或清单绘入场景。见 [RENDER-004](tasks/RENDER-004-multiview-products-and-scene-guide.md)。
 
 RENDER-005 更新：RenderLayoutContext 从不可变当前设计计算多边形净面积、旋转外包离墙/相邻净距、主模块行列与朝向，并按项目/空间稳定 ID/来源修订/图片摘要关联原识别记录。原始轮廓不覆盖用户几何，来源不可用可降级，门窗未知明确标记。汇总提示替代逐件大坐标清单；RenderSceneGuide 支持 L 型与镜像。测量存于服务端附件、响应 layoutContext，客户端 snapshot 投影包含排版角色/分组/设置及来源比例字段。见 [RENDER-005](tasks/RENDER-005-physical-layout-context.md)。
+
+## 8. 会议空间半自动向导（第一阶段）
+
+当前完成 W01～W06，不改变现有自由设计、家具推荐和商品绑定。接口位于 `/api/v1/office/floors/{floorId}/spaces/{zoneId}/meeting-wizard`，提供创建恢复、状态读取、单步答案、需求核对、生成试排和选品分组。V1.3 决策树、数量角色和预留模板配置在 `backend/src/main/resources/office/meeting-wizard/v1.3/`，下一节点由服务端计算，URL 和客户端字段不能跳过条件分支。
+
+`office_meeting_wizard` 按楼层与空间唯一，保存规则版本、答案、规范化需求、空间/需求/布局指纹、应用画布修订和乐观锁 revision；正式画布、商品、购物车与整案确认仍使用既有表。写操作复用楼层工作区事务锁，空间几何变化只使当前向导过期，不静默删除答案。W05 在服务端生成世界毫米坐标并复用正式几何校验，明确替换后才清理目标空间家具与购物车；W06 从当前画布实时推导角色组，不维护另一份组副本。任务范围、资料差异与验证证据见 [WIZARD-001](tasks/WIZARD-001-meeting-decision-foundation.md)。
+
+前端在会议室自动布局侧栏提供紫色入口，通过 Teleport 在中央画布工作区展示 V1.3 图文选项卡；GET 的 `nodeId` 仅用于当前或历史卡片只读回退，修改仍通过原答案接口由服务端清理不兼容下游答案。PDF 展示元数据由 `card-presentations.json` 提供，原始图片作为前端静态资源发布。生成成功后写回同一 Pinia 正式画布，继续进入可查看各角色数量、复用、净新增和预留尺寸；图块、需求数量与分组进度均不冒充真实 SKU 或采购清单，W07～W10 尚未实施。

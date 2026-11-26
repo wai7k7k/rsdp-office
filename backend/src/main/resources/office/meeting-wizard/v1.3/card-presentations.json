@@ -1,0 +1,1369 @@
+{
+  "version": "V1.3",
+  "source": "会议空间全套图文选项卡_V1.3.pdf",
+  "nodes": {
+    "usage": {
+      "byAreaBand": {
+        "MICRO": {
+          "question": "这间会议室主要怎么用？",
+          "intro": "按最常发生的活动选一项。房间尺寸与面积档由图纸直接带入。",
+          "sourcePage": 2,
+          "options": {
+            "ROUND_TABLE": {
+              "description": "围桌面对面，接待来访或聊方案。",
+              "referenceLabel": "参考图 A02",
+              "imageKey": "p002-1.webp"
+            },
+            "VIDEO_MEETING": {
+              "description": "一起看屏，让远端人员看清、听清现场。",
+              "referenceLabel": "参考图 C01",
+              "imageKey": "p002-2.webp"
+            },
+            "HIGH_TABLE": {
+              "description": "吧高桌旁短会，站谈或按需配凳。",
+              "referenceLabel": "参考图 M01",
+              "imageKey": "p002-3.webp"
+            }
+          }
+        },
+        "SMALL": {
+          "question": "这间会议室主要怎么用？",
+          "intro": "按最常发生的活动选一项。房间尺寸与面积档由图纸直接带入。",
+          "sourcePage": 13,
+          "options": {
+            "ROUND_TABLE": {
+              "description": "围桌面对面，接待来访或聊方案。",
+              "referenceLabel": "参考图 A02",
+              "imageKey": "p013-1.webp"
+            },
+            "VIDEO_MEETING": {
+              "description": "一起看屏，让远端人员看清、听清现场。",
+              "referenceLabel": "参考图 C01",
+              "imageKey": "p013-3.webp"
+            },
+            "HIGH_TABLE": {
+              "description": "吧高桌旁短会，站谈或按需配凳。",
+              "referenceLabel": "参考图 M01",
+              "imageKey": "p013-4.webp"
+            },
+            "FORMAL_MEETING": {
+              "description": "围主桌发言、书写，按需要安排主持位。",
+              "referenceLabel": "参考图 B01",
+              "imageKey": "p013-2.webp"
+            }
+          }
+        },
+        "MEDIUM": {
+          "question": "这间会议室主要怎么用？",
+          "intro": "按最常发生的活动选一项。房间尺寸与面积档由图纸直接带入。",
+          "sourcePage": 27,
+          "options": {
+            "VIDEO_MEETING": {
+              "description": "一起看屏，让远端人员看清、听清现场。",
+              "referenceLabel": "参考图 C01",
+              "imageKey": "p027-3.webp"
+            },
+            "HIGH_TABLE": {
+              "description": "吧高桌旁短会，站谈或按需配凳。",
+              "referenceLabel": "参考图 M01",
+              "imageKey": "p027-4.webp"
+            },
+            "FORMAL_MEETING": {
+              "description": "围主桌发言、书写，按需要安排主持位。",
+              "referenceLabel": "参考图 B01",
+              "imageKey": "p027-2.webp"
+            }
+          }
+        }
+      }
+    },
+    "micro_round_table_001": {
+      "question": "喜欢哪种小圆桌底座？",
+      "intro": "看桌底的轮廓，留意脚位和椅子收进桌下的空间。",
+      "sourcePage": 3,
+      "options": {
+        "OPT-13780EE0F3FD": {
+          "description": "桌面下由中央立柱支撑，留意底盘和脚位。",
+          "referenceLabel": "参考图 A02",
+          "imageKey": "p003-1.webp"
+        },
+        "OPT-D4BB2E7548AD": {
+          "description": "支脚从中央向外展开，围坐时避开脚尖。",
+          "referenceLabel": "参考图 A01",
+          "imageKey": "p003-2.webp"
+        }
+      },
+      "trialHint": "可先试排 2 个围坐席。"
+    },
+    "micro_round_table_002": {
+      "question": "想配哪类访客椅？",
+      "intro": "网背、壳面与软包只表达此处选择的椅类偏好。",
+      "sourcePage": 4,
+      "options": {
+        "OPT-779EDDAA3767": {
+          "description": "喜欢网椅的靠背，谈得久时重视通风。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p004-1.webp"
+        },
+        "OPT-20B66967A6EA": {
+          "description": "喜欢塑胶椅的成型壳面和简洁轮廓。",
+          "referenceLabel": "参考图 F03",
+          "imageKey": "p004-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试排 2 个围坐席。"
+    },
+    "micro_round_table_003": {
+      "question": "想配哪类访客椅？",
+      "intro": "网背、壳面与软包只表达此处选择的椅类偏好。",
+      "sourcePage": 4,
+      "options": {
+        "OPT-7739B71EC823": {
+          "description": "喜欢网椅的靠背，谈得久时重视通风。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p004-1.webp"
+        },
+        "OPT-FC0549D53E02": {
+          "description": "喜欢塑胶椅的成型壳面和简洁轮廓。",
+          "referenceLabel": "参考图 F03",
+          "imageKey": "p004-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试排 2 个围坐席。"
+    },
+    "micro_video_meeting_001": {
+      "question": "视频会议桌怎样朝屏？",
+      "intro": "看席位与屏幕、镜头的相对方向。实际入镜和收音另核。",
+      "sourcePage": 6,
+      "options": {
+        "OPT-25F7C3F3267B": {
+          "description": "座位集中朝向屏幕，便于同时参会。",
+          "referenceLabel": "参考图 C01",
+          "imageKey": "p006-1.webp"
+        },
+        "OPT-4C5881C782CE": {
+          "description": "兼顾面对面洽谈，视频时转向屏幕。",
+          "referenceLabel": "参考图 A01",
+          "imageKey": "p006-2.webp"
+        }
+      },
+      "trialHint": "可先试排 2 个本地席。"
+    },
+    "micro_video_meeting_002": {
+      "question": "朝屏开会时偏好哪类座椅？",
+      "intro": "比较转动与固定朝向，实际占用深度逐款核实。",
+      "sourcePage": 7,
+      "options": {
+        "OPT-4CE30A60E237": {
+          "description": "坐着能在屏幕和同伴之间切换朝向。",
+          "referenceLabel": "参考图 C01",
+          "imageKey": "p007-1.webp"
+        },
+        "OPT-1CD435FD2196": {
+          "description": "座位朝向较固定，按实际椅深核对进出。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p007-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试排 2 个本地席。"
+    },
+    "micro_video_meeting_003": {
+      "question": "朝屏开会时偏好哪类座椅？",
+      "intro": "比较转动与固定朝向，实际占用深度逐款核实。",
+      "sourcePage": 7,
+      "options": {
+        "OPT-6895413B5725": {
+          "description": "坐着能在屏幕和同伴之间切换朝向。",
+          "referenceLabel": "参考图 C01",
+          "imageKey": "p007-1.webp"
+        },
+        "OPT-8060C67CCD36": {
+          "description": "座位朝向较固定，按实际椅深核对进出。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p007-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试排 2 个本地席。"
+    },
+    "micro_high_table_001": {
+      "question": "吧高桌放在哪里？",
+      "intro": "靠墙与独立摆放所需的进出净空不同。",
+      "sourcePage": 9,
+      "options": {
+        "OPT-FED7DCD1549E": {
+          "description": "沿墙单侧使用，先留出背后通行位置。",
+          "referenceLabel": "参考图 GZ15",
+          "imageKey": "p009-1.webp"
+        },
+        "OPT-AF1F47CDB607": {
+          "description": "希望从多侧靠近，须有足够四周净空。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p009-2.webp"
+        }
+      },
+      "trialHint": "可先试排 2 个使用位，吧凳按需。"
+    },
+    "micro_high_table_002": {
+      "question": "需要哪种吧凳，还是全程站谈？",
+      "intro": "选择全程站谈时跳过坐位追问，吧凳计 0 把。",
+      "sourcePage": 10,
+      "options": {
+        "OPT-D27BD45ED115": {
+          "description": "站着交流，吧凳数量为零。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p010-1.webp"
+        },
+        "OPT-85B96706D584": {
+          "description": "需要偶尔短坐，想将凳子收入桌下。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p010-2.webp"
+        },
+        "OPT-930EDDE396F8": {
+          "description": "站坐交替，希望坐下时有靠背。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p010-3.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试排 2 个使用位，吧凳按需。"
+    },
+    "micro_high_table_003": {
+      "question": "需要哪种吧凳，还是全程站谈？",
+      "intro": "选择全程站谈时跳过坐位追问，吧凳计 0 把。",
+      "sourcePage": 10,
+      "options": {
+        "OPT-935EE987CDE8": {
+          "description": "站着交流，吧凳数量为零。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p010-1.webp"
+        },
+        "OPT-A23432FE259F": {
+          "description": "需要偶尔短坐，想将凳子收入桌下。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p010-2.webp"
+        },
+        "OPT-BCD7CF678DCF": {
+          "description": "站坐交替，希望坐下时有靠背。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p010-3.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试排 2 个使用位，吧凳按需。"
+    },
+    "small_round_table_001": {
+      "question": "喜欢哪种小圆桌底座？",
+      "intro": "看桌底的轮廓，留意脚位和椅子收进桌下的空间。",
+      "sourcePage": 14,
+      "options": {
+        "OPT-52FCA19CEE26": {
+          "description": "桌面下由中央立柱支撑，留意底盘和脚位。",
+          "referenceLabel": "参考图 A02",
+          "imageKey": "p014-1.webp"
+        },
+        "OPT-A12917C71331": {
+          "description": "支脚从中央向外展开，围坐时避开脚尖。",
+          "referenceLabel": "参考图 A01",
+          "imageKey": "p014-2.webp"
+        }
+      },
+      "trialHint": "可先试排 4 席围坐。"
+    },
+    "small_round_table_002": {
+      "question": "想配哪类访客椅？",
+      "intro": "网背、壳面与软包只表达此处选择的椅类偏好。",
+      "sourcePage": 15,
+      "options": {
+        "OPT-C77AD8A78A02": {
+          "description": "喜欢网椅的靠背，谈得久时重视通风。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p015-1.webp"
+        },
+        "OPT-AE273688F18B": {
+          "description": "喜欢塑胶椅的成型壳面和简洁轮廓。",
+          "referenceLabel": "参考图 F03",
+          "imageKey": "p015-2.webp"
+        },
+        "OPT-54D3E8710B06": {
+          "description": "会谈时间较长，喜欢包覆坐感。",
+          "referenceLabel": "参考图 A02",
+          "imageKey": "p015-3.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试排 4 席围坐。"
+    },
+    "small_round_table_003": {
+      "question": "想配哪类访客椅？",
+      "intro": "网背、壳面与软包只表达此处选择的椅类偏好。",
+      "sourcePage": 15,
+      "options": {
+        "OPT-86CA7DFD7107": {
+          "description": "喜欢网椅的靠背，谈得久时重视通风。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p015-1.webp"
+        },
+        "OPT-4AF266FF1662": {
+          "description": "喜欢塑胶椅的成型壳面和简洁轮廓。",
+          "referenceLabel": "参考图 F03",
+          "imageKey": "p015-2.webp"
+        },
+        "OPT-7EE0AE264587": {
+          "description": "会谈时间较长，喜欢包覆坐感。",
+          "referenceLabel": "参考图 A02",
+          "imageKey": "p015-3.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试排 4 席围坐。"
+    },
+    "small_formal_meeting_001": {
+      "question": "主桌希望怎样落座？",
+      "intro": "比较两侧和桌端的就座方式，主持位可按活动安排。",
+      "sourcePage": 17,
+      "options": {
+        "OPT-2AEFD9002C7E": {
+          "description": "沿两条长边对坐，桌端留给进出。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p017-1.webp"
+        },
+        "OPT-BF1C7A66ADBF": {
+          "description": "主持人可坐在桌端，要核椅宽与相邻座位。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p017-2.webp"
+        }
+      },
+      "trialHint": "可从 4 个主桌席试排。"
+    },
+    "small_formal_meeting_002": {
+      "question": "主桌更喜欢哪类会议椅？",
+      "intro": "核对椅宽、扶手和拉出后的进深。",
+      "sourcePage": 18,
+      "options": {
+        "OPT-F57D3DDAD672": {
+          "description": "围桌时优先给并排的座位留足横向空间。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p018-1.webp"
+        },
+        "OPT-0B7F6E2E1D5E": {
+          "description": "重视包覆坐感时选此方向，仍需核椅子外宽。",
+          "referenceLabel": "参考图 A02",
+          "imageKey": "p018-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可从 4 个主桌席试排。"
+    },
+    "small_formal_meeting_003": {
+      "question": "主桌更喜欢哪类会议椅？",
+      "intro": "核对椅宽、扶手和拉出后的进深。",
+      "sourcePage": 18,
+      "options": {
+        "OPT-7C581FB82A5D": {
+          "description": "围桌时优先给并排的座位留足横向空间。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p018-1.webp"
+        },
+        "OPT-1FC80A4F9041": {
+          "description": "重视包覆坐感时选此方向，仍需核椅子外宽。",
+          "referenceLabel": "参考图 A02",
+          "imageKey": "p018-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可从 4 个主桌席试排。"
+    },
+    "small_video_meeting_001": {
+      "question": "视频会议桌怎样朝屏？",
+      "intro": "看席位与屏幕、镜头的相对方向。实际入镜和收音另核。",
+      "sourcePage": 20,
+      "options": {
+        "OPT-A21059823454": {
+          "description": "沿弧边就座，主要视线朝向同一块屏。",
+          "referenceLabel": "参考图 C01",
+          "imageKey": "p020-1.webp"
+        },
+        "OPT-4243E708E6C7": {
+          "description": "两侧围坐，视频时朝向前端屏幕。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p020-2.webp"
+        }
+      },
+      "trialHint": "弧边桌可先试 3 席，小船型桌可先试 4 席。"
+    },
+    "small_video_meeting_002": {
+      "question": "朝屏开会时偏好哪类座椅？",
+      "intro": "比较转动与固定朝向，实际占用深度逐款核实。",
+      "sourcePage": 21,
+      "options": {
+        "OPT-385C7E98B078": {
+          "description": "坐着能在屏幕和同伴之间切换朝向。",
+          "referenceLabel": "参考图 C01",
+          "imageKey": "p021-1.webp"
+        },
+        "OPT-C7A07C70F635": {
+          "description": "座位朝向较固定，按实际椅深核对进出。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p021-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "弧边桌可先试 3 席，小船型桌可先试 4 席。"
+    },
+    "small_video_meeting_003": {
+      "question": "朝屏开会时偏好哪类座椅？",
+      "intro": "比较转动与固定朝向，实际占用深度逐款核实。",
+      "sourcePage": 21,
+      "options": {
+        "OPT-BC3415CF04DF": {
+          "description": "坐着能在屏幕和同伴之间切换朝向。",
+          "referenceLabel": "参考图 C01",
+          "imageKey": "p021-1.webp"
+        },
+        "OPT-CDF9AA9608C1": {
+          "description": "座位朝向较固定，按实际椅深核对进出。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p021-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "弧边桌可先试 3 席，小船型桌可先试 4 席。"
+    },
+    "small_high_table_001": {
+      "question": "吧高桌放在哪里？",
+      "intro": "靠墙与独立摆放所需的进出净空不同。",
+      "sourcePage": 23,
+      "options": {
+        "OPT-672EC186C15A": {
+          "description": "沿一侧排开，把另一侧留作通行。",
+          "referenceLabel": "参考图 GZ15",
+          "imageKey": "p023-1.webp"
+        },
+        "OPT-B1506F56FB15": {
+          "description": "围在桌子两侧交流，需留两侧进出空间。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p023-2.webp"
+        }
+      },
+      "trialHint": "可先试排 4 个使用位，坐席另核。"
+    },
+    "small_high_table_002": {
+      "question": "需要哪种吧凳，还是全程站谈？",
+      "intro": "选择全程站谈时跳过坐位追问，吧凳计 0 把。",
+      "sourcePage": 24,
+      "options": {
+        "OPT-08407E7391E7": {
+          "description": "站着交流，吧凳数量为零。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p024-1.webp"
+        },
+        "OPT-94005171418E": {
+          "description": "站坐交替，希望坐下时有靠背。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p024-2.webp"
+        },
+        "OPT-E6C31BADB0DE": {
+          "description": "需要偶尔短坐，想将凳子收入桌下。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p024-3.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试排 4 个使用位，坐席另核。"
+    },
+    "small_high_table_003": {
+      "question": "需要哪种吧凳，还是全程站谈？",
+      "intro": "选择全程站谈时跳过坐位追问，吧凳计 0 把。",
+      "sourcePage": 24,
+      "options": {
+        "OPT-259F481E32ED": {
+          "description": "站着交流，吧凳数量为零。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p024-1.webp"
+        },
+        "OPT-27A03A5A3569": {
+          "description": "站坐交替，希望坐下时有靠背。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p024-2.webp"
+        },
+        "OPT-AE14CD7C4981": {
+          "description": "需要偶尔短坐，想将凳子收入桌下。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p024-3.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试排 4 个使用位，坐席另核。"
+    },
+    "medium_formal_meeting_001": {
+      "question": "主桌希望怎样落座？",
+      "intro": "比较两侧和桌端的就座方式，主持位可按活动安排。",
+      "sourcePage": 32,
+      "options": {
+        "OPT-946F179E0918": {
+          "description": "发言者分坐两侧，桌端可留作演示方向。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p032-1.webp"
+        },
+        "OPT-6ED246C84137": {
+          "description": "两侧和桌端均可落座，适合有主持位的会议。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p032-2.webp"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_002": {
+      "question": "主桌更喜欢哪类会议椅？",
+      "intro": "这里先配主桌椅。旁听使用的人数、座椅和桌面独立计算。",
+      "sourcePage": 33,
+      "options": {
+        "OPT-1B8E251CA8CC": {
+          "description": "内部长会、偏好靠背通风时优先比较。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p033-1.webp"
+        },
+        "OPT-2D7D75204D38": {
+          "description": "接待来宾时，比较扶手、坐感和包覆外观。",
+          "referenceLabel": "参考图 A02",
+          "imageKey": "p033-2.webp"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_003": {
+      "question": "主桌以外怎样安排旁听？",
+      "intro": "房间净宽足够时可增设旁听排。需要电脑或持续记录时再配条桌。",
+      "sourcePage": 34,
+      "options": {
+        "OPT-DC738F1D057C": {
+          "description": "没有额外旁听，按主桌席采购。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p034-1.webp"
+        },
+        "OPT-9A4717BC5342": {
+          "description": "只听会，不需要额外的书写桌面。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p034-2.webp"
+        },
+        "OPT-3D0B74C8C370": {
+          "description": "给需要记录或用电脑的人配桌位。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p034-3.webp"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_004": {
+      "question": "旁听席用哪种椅子？",
+      "intro": "旁听椅和主桌椅分行计量，按使用时长与收纳需求选择。",
+      "sourcePage": 36,
+      "options": {
+        "OPT-4757EB8BBB58": {
+          "description": "临时增席，关注轻便、进出和收纳。",
+          "referenceLabel": "参考图 F03",
+          "imageKey": "p036-1.webp"
+        },
+        "OPT-50980BFE0FEA": {
+          "description": "旁听时间长，偏好靠背通风。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p036-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_005": {
+      "question": "旁听席用哪种椅子？",
+      "intro": "旁听椅和主桌椅分行计量，按使用时长与收纳需求选择。",
+      "sourcePage": 36,
+      "options": {
+        "OPT-FCAA403C4B7D": {
+          "description": "临时增席，关注轻便、进出和收纳。",
+          "referenceLabel": "参考图 F03",
+          "imageKey": "p036-1.webp"
+        },
+        "OPT-5D1CD15AA45E": {
+          "description": "旁听时间长，偏好靠背通风。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p036-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_006": {
+      "question": "主桌以外怎样安排旁听？",
+      "intro": "房间净宽足够时可增设旁听排。需要电脑或持续记录时再配条桌。",
+      "sourcePage": 34,
+      "options": {
+        "OPT-22A531F43834": {
+          "description": "没有额外旁听，按主桌席采购。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p034-1.webp"
+        },
+        "OPT-2AFA10EDE47B": {
+          "description": "只听会，不需要额外的书写桌面。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p034-2.webp"
+        },
+        "OPT-93A33C2E907B": {
+          "description": "给需要记录或用电脑的人配桌位。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p034-3.webp"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_007": {
+      "question": "旁听席用哪种椅子？",
+      "intro": "旁听椅和主桌椅分行计量，按使用时长与收纳需求选择。",
+      "sourcePage": 36,
+      "options": {
+        "OPT-99DD165757ED": {
+          "description": "临时增席，关注轻便、进出和收纳。",
+          "referenceLabel": "参考图 F03",
+          "imageKey": "p036-1.webp"
+        },
+        "OPT-C9D2A5D71972": {
+          "description": "旁听时间长，偏好靠背通风。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p036-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_008": {
+      "question": "旁听席用哪种椅子？",
+      "intro": "旁听椅和主桌椅分行计量，按使用时长与收纳需求选择。",
+      "sourcePage": 36,
+      "options": {
+        "OPT-2666162E67C4": {
+          "description": "临时增席，关注轻便、进出和收纳。",
+          "referenceLabel": "参考图 F03",
+          "imageKey": "p036-1.webp"
+        },
+        "OPT-CA2C7F4E9D8C": {
+          "description": "旁听时间长，偏好靠背通风。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p036-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_009": {
+      "question": "主桌更喜欢哪类会议椅？",
+      "intro": "这里先配主桌椅。旁听使用的人数、座椅和桌面独立计算。",
+      "sourcePage": 33,
+      "options": {
+        "OPT-345D93E41F77": {
+          "description": "内部长会、偏好靠背通风时优先比较。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p033-1.webp"
+        },
+        "OPT-55E323057226": {
+          "description": "接待来宾时，比较扶手、坐感和包覆外观。",
+          "referenceLabel": "参考图 A02",
+          "imageKey": "p033-2.webp"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_010": {
+      "question": "主桌以外怎样安排旁听？",
+      "intro": "房间净宽足够时可增设旁听排。需要电脑或持续记录时再配条桌。",
+      "sourcePage": 34,
+      "options": {
+        "OPT-5C14F318804E": {
+          "description": "没有额外旁听，按主桌席采购。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p034-1.webp"
+        },
+        "OPT-69FEC0E55F6C": {
+          "description": "只听会，不需要额外的书写桌面。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p034-2.webp"
+        },
+        "OPT-3DE921D84BD0": {
+          "description": "给需要记录或用电脑的人配桌位。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p034-3.webp"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_011": {
+      "question": "旁听席用哪种椅子？",
+      "intro": "旁听椅和主桌椅分行计量，按使用时长与收纳需求选择。",
+      "sourcePage": 36,
+      "options": {
+        "OPT-D371EE3E0BCD": {
+          "description": "临时增席，关注轻便、进出和收纳。",
+          "referenceLabel": "参考图 F03",
+          "imageKey": "p036-1.webp"
+        },
+        "OPT-143A55AADA8B": {
+          "description": "旁听时间长，偏好靠背通风。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p036-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_012": {
+      "question": "旁听席用哪种椅子？",
+      "intro": "旁听椅和主桌椅分行计量，按使用时长与收纳需求选择。",
+      "sourcePage": 36,
+      "options": {
+        "OPT-D40CE419AABC": {
+          "description": "临时增席，关注轻便、进出和收纳。",
+          "referenceLabel": "参考图 F03",
+          "imageKey": "p036-1.webp"
+        },
+        "OPT-4F2D66D9B65F": {
+          "description": "旁听时间长，偏好靠背通风。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p036-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_013": {
+      "question": "主桌以外怎样安排旁听？",
+      "intro": "房间净宽足够时可增设旁听排。需要电脑或持续记录时再配条桌。",
+      "sourcePage": 34,
+      "options": {
+        "OPT-96F2C2FA5D07": {
+          "description": "没有额外旁听，按主桌席采购。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p034-1.webp"
+        },
+        "OPT-E2B856A37055": {
+          "description": "只听会，不需要额外的书写桌面。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p034-2.webp"
+        },
+        "OPT-1366945E60FF": {
+          "description": "给需要记录或用电脑的人配桌位。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p034-3.webp"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_014": {
+      "question": "旁听席用哪种椅子？",
+      "intro": "旁听椅和主桌椅分行计量，按使用时长与收纳需求选择。",
+      "sourcePage": 36,
+      "options": {
+        "OPT-80286EEE0F63": {
+          "description": "临时增席，关注轻便、进出和收纳。",
+          "referenceLabel": "参考图 F03",
+          "imageKey": "p036-1.webp"
+        },
+        "OPT-C7E4191BFDE9": {
+          "description": "旁听时间长，偏好靠背通风。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p036-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_formal_meeting_015": {
+      "question": "旁听席用哪种椅子？",
+      "intro": "旁听椅和主桌椅分行计量，按使用时长与收纳需求选择。",
+      "sourcePage": 36,
+      "options": {
+        "OPT-70BAE6710327": {
+          "description": "临时增席，关注轻便、进出和收纳。",
+          "referenceLabel": "参考图 F03",
+          "imageKey": "p036-1.webp"
+        },
+        "OPT-7DBB6588D6E0": {
+          "description": "旁听时间长，偏好靠背通风。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p036-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可从 8 个主桌席试排。旁听另计。"
+    },
+    "medium_video_meeting_001": {
+      "question": "视频会议桌怎样朝屏？",
+      "intro": "看席位与屏幕、镜头的相对方向。实际入镜和收音另核。",
+      "sourcePage": 40,
+      "options": {
+        "OPT-183786C6A5B3": {
+          "description": "席位沿弧线面向屏幕，适合集中看屏。",
+          "referenceLabel": "参考图 C03",
+          "imageKey": "p040-1.webp"
+        },
+        "OPT-62779D88D8A4": {
+          "description": "两侧用桌，可兼顾面对面讨论。",
+          "referenceLabel": "参考图 B03",
+          "imageKey": "p040-2.webp"
+        }
+      },
+      "trialHint": "可先试单侧弧桌 4 席或船型桌 8 席。"
+    },
+    "medium_video_meeting_002": {
+      "question": "朝屏开会时偏好哪类座椅？",
+      "intro": "比较转动与固定朝向，实际占用深度逐款核实。",
+      "sourcePage": 41,
+      "options": {
+        "OPT-A1E7675BF26B": {
+          "description": "坐着能在屏幕和同伴之间切换朝向。",
+          "referenceLabel": "参考图 C01",
+          "imageKey": "p041-1.webp"
+        },
+        "OPT-17189CB21ECF": {
+          "description": "座位朝向较固定，按实际椅深核对进出。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p041-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试单侧弧桌 4 席或船型桌 8 席。"
+    },
+    "medium_video_meeting_003": {
+      "question": "朝屏开会时偏好哪类座椅？",
+      "intro": "比较转动与固定朝向，实际占用深度逐款核实。",
+      "sourcePage": 41,
+      "options": {
+        "OPT-639E8134EF03": {
+          "description": "坐着能在屏幕和同伴之间切换朝向。",
+          "referenceLabel": "参考图 C01",
+          "imageKey": "p041-1.webp"
+        },
+        "OPT-9D53B7BC0957": {
+          "description": "座位朝向较固定，按实际椅深核对进出。",
+          "referenceLabel": "参考图 B01",
+          "imageKey": "p041-2.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试单侧弧桌 4 席或船型桌 8 席。"
+    },
+    "medium_high_table_001": {
+      "question": "吧高桌放在哪里？",
+      "intro": "靠墙与独立摆放所需的进出净空不同。",
+      "sourcePage": 43,
+      "options": {
+        "OPT-D02C8D467987": {
+          "description": "同伴分站桌子两侧，适合短会和看板讨论。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p043-1.webp"
+        },
+        "OPT-F1E4C028746F": {
+          "description": "沿墙或窗边展开，集中面向同一方向。",
+          "referenceLabel": "参考图 GZ15",
+          "imageKey": "p043-2.webp"
+        }
+      },
+      "trialHint": "可先试排 6 个使用位，按同时需坐人数配凳。"
+    },
+    "medium_high_table_002": {
+      "question": "需要哪种吧凳，还是全程站谈？",
+      "intro": "选择全程站谈时跳过坐位追问，吧凳计 0 把。",
+      "sourcePage": 44,
+      "options": {
+        "OPT-7DE795916DB5": {
+          "description": "站着交流，吧凳数量为零。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p044-1.webp"
+        },
+        "OPT-64A5EB5E7294": {
+          "description": "站坐交替，希望坐下时有靠背。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p044-2.webp"
+        },
+        "OPT-EF9A8CFE581C": {
+          "description": "需要偶尔短坐，想将凳子收入桌下。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p044-3.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试排 6 个使用位，按同时需坐人数配凳。"
+    },
+    "medium_high_table_003": {
+      "question": "需要哪种吧凳，还是全程站谈？",
+      "intro": "选择全程站谈时跳过坐位追问，吧凳计 0 把。",
+      "sourcePage": 44,
+      "options": {
+        "OPT-60C99C5CC880": {
+          "description": "站着交流，吧凳数量为零。",
+          "referenceLabel": "布局示意",
+          "imageKey": "p044-1.webp"
+        },
+        "OPT-6D42E4FA86F3": {
+          "description": "站坐交替，希望坐下时有靠背。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p044-2.webp"
+        },
+        "OPT-DC813B553BF1": {
+          "description": "需要偶尔短坐，想将凳子收入桌下。",
+          "referenceLabel": "参考图 M01",
+          "imageKey": "p044-3.webp"
+        },
+        "SYSTEM_PREFERENCE": {
+          "description": "客户授权本题由系统搭配。",
+          "referenceLabel": "",
+          "displayLabel": "款式无偏好，按空间搭配"
+        }
+      },
+      "trialHint": "可先试排 6 个使用位，按同时需坐人数配凳。"
+    }
+  },
+  "reviews": {
+    "MICRO:ROUND_TABLE": {
+      "variants": [
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "圆桌洽谈",
+          "question": "核对人数、原有家具与现场条件",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "平时及最多各几人围坐？谁要用电脑？",
+            "原桌椅准备保留、移动，还是清空换新？",
+            "选定桌径后，门侧开门、入席和拉椅是否够宽？"
+          ],
+          "trialHint": "可先试排 2 个围坐席。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 5,
+          "imageKey": "p005-1.webp",
+          "referenceLabel": "参考图 A02",
+          "standingOnly": false,
+          "observerMode": "NONE"
+        }
+      ]
+    },
+    "MICRO:VIDEO_MEETING": {
+      "variants": [
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "视频会议",
+          "question": "核对人数、原有家具与现场条件",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "本地有几人用桌、几人需同时入镜？",
+            "现有屏幕、镜头和收音设备分别在哪里？",
+            "哪些桌椅或设备要保留，本次采购哪些？"
+          ],
+          "trialHint": "可先试排 2 个本地席。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 8,
+          "imageKey": "p008-1.webp",
+          "referenceLabel": "参考图 C01",
+          "standingOnly": false,
+          "observerMode": "NONE"
+        }
+      ]
+    },
+    "MICRO:HIGH_TABLE": {
+      "variants": [
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "高桌讨论",
+          "question": "核对人数、原有家具与现场条件",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "最多几人同时用这张高桌？",
+            "是否保留原高桌？桌边、门扇和通道有何限制？",
+            "本次只买高桌，还是还要看板等配套？"
+          ],
+          "trialHint": "可先试排 2 个使用位，吧凳按需。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 11,
+          "imageKey": "p011-1.webp",
+          "referenceLabel": "布局示意",
+          "standingOnly": true,
+          "observerMode": "NONE"
+        },
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "高桌讨论",
+          "question": "核对人数、原有家具与现场条件",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "最多几人同时用这张高桌？",
+            "如需短坐，同时有几人需要吧凳？",
+            "是否保留原高桌？桌边、门扇和通道有何限制？"
+          ],
+          "trialHint": "可先试排 2 个使用位，吧凳按需。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 12,
+          "imageKey": "p012-1.webp",
+          "referenceLabel": "参考图 M01",
+          "standingOnly": false,
+          "observerMode": "NONE"
+        }
+      ]
+    },
+    "SMALL:ROUND_TABLE": {
+      "variants": [
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "圆桌洽谈",
+          "question": "核对人数、原有家具与现场条件",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "同时围坐几人？每位需要多大的作业桌面？",
+            "哪些原桌椅会保留，是否限制每把椅子的宽度？",
+            "四周都能入席吗？哪一面需要留通道？"
+          ],
+          "trialHint": "可先试排 4 席围坐。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 16,
+          "imageKey": "p016-1.webp",
+          "referenceLabel": "参考图 A02",
+          "standingOnly": false,
+          "observerMode": "NONE"
+        }
+      ]
+    },
+    "SMALL:FORMAL_MEETING": {
+      "variants": [
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "正式会议",
+          "question": "核对人数、原有家具与现场条件",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "通常几人围桌，最多同时几人？",
+            "主持人需要端席吗，哪些人会用电脑？",
+            "现有桌椅要保留哪些，门从哪一侧开启？"
+          ],
+          "trialHint": "可从 4 个主桌席试排。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 19,
+          "imageKey": "p019-1.webp",
+          "referenceLabel": "参考图 B01",
+          "standingOnly": false,
+          "observerMode": "NONE"
+        }
+      ]
+    },
+    "SMALL:VIDEO_MEETING": {
+      "variants": [
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "视频会议",
+          "question": "核对人数、原有家具与现场条件",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "到场几人？哪些席位必须同时入镜？",
+            "除视频外，平时也要面对面交谈吗？",
+            "屏幕和镜头在哪一端，门侧还能拉椅吗？"
+          ],
+          "trialHint": "弧边桌可先试 3 席，小船型桌可先试 4 席。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 22,
+          "imageKey": "p022-1.webp",
+          "referenceLabel": "参考图 C01",
+          "standingOnly": false,
+          "observerMode": "NONE"
+        }
+      ]
+    },
+    "SMALL:HIGH_TABLE": {
+      "variants": [
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "高桌讨论",
+          "question": "核对人数、原有家具与现场条件",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "平时与高峰各有几人同时使用？",
+            "有要保留的桌凳吗？桌下净高与通道如何？",
+            "本次只买高桌，还是还要看板等配套？"
+          ],
+          "trialHint": "可先试排 4 个使用位，坐席另核。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 25,
+          "imageKey": "p025-1.webp",
+          "referenceLabel": "布局示意",
+          "standingOnly": true,
+          "observerMode": "NONE"
+        },
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "高桌讨论",
+          "question": "核对人数、原有家具与现场条件",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "平时与高峰各有几人同时使用？",
+            "如需短坐，同时几人需要坐位？",
+            "有要保留的桌凳吗？桌下净高与通道如何？"
+          ],
+          "trialHint": "可先试排 4 个使用位，坐席另核。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 26,
+          "imageKey": "p026-1.webp",
+          "referenceLabel": "参考图 M01",
+          "standingOnly": false,
+          "observerMode": "NONE"
+        }
+      ]
+    },
+    "MEDIUM:FORMAL_MEETING": {
+      "variants": [
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "正式会议",
+          "question": "核对主桌席与桌边空间",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "主桌同时几人，端席几人，哪些人需用电脑？",
+            "保留哪些家具？桌脚、门扇、通道及搬入条件如何？",
+            "需要预留哪些电源或过线位置？"
+          ],
+          "trialHint": "可从 8 个主桌席试排。旁听另计。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 35,
+          "imageKey": "p035-1.webp",
+          "referenceLabel": "布局示意",
+          "standingOnly": false,
+          "observerMode": "NONE"
+        },
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "正式会议",
+          "question": "核对主桌和旁听椅数量",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "主桌、额外旁听分别同时到场几人？",
+            "旁听座椅需要经常撤走或堆叠吗？",
+            "旁听排可用净宽多少？门扇、拉椅及通道能否同时保留？"
+          ],
+          "trialHint": "可从 8 个主桌席试排。旁听另计。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 37,
+          "imageKey": "p037-1.webp",
+          "referenceLabel": "布局示意",
+          "standingOnly": false,
+          "observerMode": "CHAIRS"
+        },
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "正式会议",
+          "question": "核对主桌、旁听与条桌位",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "主桌、额外旁听分别同时到场几人？",
+            "旁听中有几人需完整桌面，条桌每张能坐几位？",
+            "旁听排可用净宽多少？门扇、拉椅及通道能否同时保留？"
+          ],
+          "trialHint": "可从 8 个主桌席试排。旁听另计。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 39,
+          "imageKey": "p039-1.webp",
+          "referenceLabel": "布局示意",
+          "standingOnly": false,
+          "observerMode": "CHAIRS_WITH_DESKS"
+        }
+      ]
+    },
+    "MEDIUM:VIDEO_MEETING": {
+      "variants": [
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "视频会议",
+          "question": "核对人数、原有家具与现场条件",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "主用和高峰各有几位本地使用者，谁要入镜？",
+            "以共同看屏为主，还是也要两侧对谈？",
+            "镜头、麦克风与电源点在哪？是否沿用原设备？"
+          ],
+          "trialHint": "可先试单侧弧桌 4 席或船型桌 8 席。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 42,
+          "imageKey": "p042-1.webp",
+          "referenceLabel": "参考图 C01",
+          "standingOnly": false,
+          "observerMode": "NONE"
+        }
+      ]
+    },
+    "MEDIUM:HIGH_TABLE": {
+      "variants": [
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "高桌讨论",
+          "question": "核对人数、原有家具与现场条件",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "最多几人同时到这张高桌讨论？",
+            "公共区的活动边界、看板和主要通道在哪里？",
+            "本次只买高桌，还是还要看板等配套？"
+          ],
+          "trialHint": "可先试排 6 个使用位，按同时需坐人数配凳。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 45,
+          "imageKey": "p045-1.webp",
+          "referenceLabel": "布局示意",
+          "standingOnly": true,
+          "observerMode": "NONE"
+        },
+        {
+          "type": "REVIEW",
+          "title": "需求核对",
+          "stepType": "需求核对",
+          "usageLabel": "高桌讨论",
+          "question": "核对人数、原有家具与现场条件",
+          "intro": "补全对本方案仍有效的问题，按实物规格与平面复核后推荐。",
+          "questions": [
+            "最多几人同时到这张高桌讨论？",
+            "如需坐站交替，最多几人同时需要坐位？",
+            "公共区的活动边界、看板和主要通道在哪里？"
+          ],
+          "trialHint": "可先试排 6 个使用位，按同时需坐人数配凳。",
+          "matchNote": "核清保留物、采购范围和硬条件。以候选桌椅的实际规格复排，确认能落位后再展示配置与数量。",
+          "sourcePage": 46,
+          "imageKey": "p046-1.webp",
+          "referenceLabel": "参考图 M01",
+          "standingOnly": false,
+          "observerMode": "NONE"
+        }
+      ]
+    }
+  }
+}

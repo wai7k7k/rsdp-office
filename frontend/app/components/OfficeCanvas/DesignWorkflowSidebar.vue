@@ -147,6 +147,12 @@ function clearAutomaticLayout() {
         </div>
       </div>
 
+      <OfficeCanvasMeetingWizardEntryCard
+        v-if="zone.zoneType === 'MEETING_ROOM' && !openSelection"
+        v-show="!collapsed"
+        :zone="zone"
+      />
+
       <div v-show="!collapsed" class="flex-none border-b border-line px-3 py-2.5">
         <div class="flex items-center justify-between">
           <h3 class="text-[11px] font-semibold text-[#56614f]">功能模块</h3>

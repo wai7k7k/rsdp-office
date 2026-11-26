@@ -6,7 +6,7 @@
 
 ## 启动
 
-基础设施通过项目根目录的 `docker compose up -d --build --wait postgres cad-parser` 启动（PostgreSQL 和 CAD 解析服务）。前端和 Java 后端在本地启动；前端默认访问 `http://localhost:8082` 后端。
+基础设施通过项目根目录的 `docker compose up -d --build --wait postgres cad-parser` 启动（PostgreSQL 和 CAD 解析服务）。前端和 Java 后端在本地启动；开发服务器将 `/api` 和 `/uploads` 同源转发到 `http://localhost:8082`，可通过 `VITE_DEV_API_PROXY_TARGET` 修改目标。
 
 本地开发时，在项目根目录执行：
 
@@ -113,6 +113,14 @@ pnpm e2e:workflows
 
 覆盖模块切换、设计上下文恢复、商品搜索/筛选/分页/详情、模板下载、导入确认/部分失败/跳过/请求重试、本地历史、错误/空状态和窄屏布局。截图保存于 `screenshots/workflows/`。
 当前工作流脚本仍在商品详情使用旧 button/弹窗选择器，而商品页已使用详情链接；本轮执行在该步骤失败，未通过完整回归。空间核对由专项与隔离冒烟独立验证。
+
+会议空间半自动向导专项（先执行 `pnpm build`，脚本自动启动独立预览并拦截 API）：
+
+```bash
+pnpm e2e:meeting-wizard
+```
+
+覆盖会议室入口显隐、紫色主题、V1.3 图文选项卡、历史回退、409 恢复、需求核对与复用数量、明确替换、生成画布对象及可见性、W06 分组进度和空间失效提示。截图默认保存到 `.tmp/meeting-wizard/`；该测试不代表真实数据库或 SKU 验收。
 
 如未安装 Playwright 浏览器，可设置 `PLAYWRIGHT_EXECUTABLE_PATH` 为本机 Chrome/Chromium 可执行文件路径。`BASE_URL` 和 `OUT_DIR` 可覆盖测试地址与截图目录。
 

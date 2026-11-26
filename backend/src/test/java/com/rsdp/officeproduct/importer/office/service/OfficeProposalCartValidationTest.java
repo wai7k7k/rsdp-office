@@ -7,6 +7,7 @@ import com.rsdp.officeproduct.importer.office.entity.OfficeCart;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCanvasMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCartMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeWorkspaceLockMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardMapper;
 import com.rsdp.officeproduct.importer.service.RsdpCatalogGateway;
 import org.junit.jupiter.api.Test;
 
@@ -50,9 +51,36 @@ class OfficeProposalCartValidationTest {
         assertThrows(BusinessException.class, () -> service.checkProposalCatalog("FLOOR-1"));
     }
 
+    @Test
+    void acceptsWizardReuseAndExcludedModulesWithoutFictitiousPurchaseLines() {
+        String objects = "[{\"kind\":\"zone\",\"id\":\"ZONE-1\",\"name\":\"测试空间\"},"
+            + "{\"kind\":\"furniture\",\"id\":\"BUY-1\",\"zoneId\":\"ZONE-1\",\"productId\":\"PRODUCT-1\",\"productSelection\":{\"cartLineId\":\"LINE-1\",\"product\":{\"id\":\"PRODUCT-1\"}}},"
+            + "{\"kind\":\"furniture\",\"id\":\"REUSE-1\",\"zoneId\":\"ZONE-1\",\"productId\":\"\",\"meetingWizard\":{\"wizardId\":\"MW-1\",\"allocation\":\"REUSE\"}},"
+            + "{\"kind\":\"furniture\",\"id\":\"EXCLUDED-1\",\"zoneId\":\"ZONE-1\",\"productId\":\"\",\"meetingWizard\":{\"wizardId\":\"MW-1\",\"allocation\":\"EXCLUDED\"}}]";
+        String persistedLayout = "[{\"id\":\"REUSE-1\",\"zoneId\":\"ZONE-1\",\"meetingWizard\":{\"wizardId\":\"MW-1\",\"allocation\":\"REUSE\"}},"
+            + "{\"id\":\"EXCLUDED-1\",\"zoneId\":\"ZONE-1\",\"meetingWizard\":{\"wizardId\":\"MW-1\",\"allocation\":\"EXCLUDED\"}}]";
+        OfficeService service = serviceWithCanvasAndCart(objects, List.of(cartLine("LINE-1", "ZONE-1", "PRODUCT-1", 1)), persistedLayout);
+
+        assertDoesNotThrow(() -> service.checkProposalCatalog("FLOOR-1"));
+    }
+
+    @Test
+    void rejectsNonPurchaseMetadataWithoutCompletedServerLayout() {
+        String objects = "[{\"kind\":\"zone\",\"id\":\"ZONE-1\",\"name\":\"测试空间\"},"
+            + "{\"kind\":\"furniture\",\"id\":\"REUSE-1\",\"zoneId\":\"ZONE-1\",\"productId\":\"\",\"meetingWizard\":{\"wizardId\":\"MW-1\",\"allocation\":\"REUSE\"}}]";
+        OfficeService service = serviceWithCanvasAndCart(objects, List.of());
+
+        assertThrows(BusinessException.class, () -> service.checkProposalCatalog("FLOOR-1"));
+    }
+
     private OfficeService serviceWithCanvasAndCart(String objectsJson, List<OfficeCart> cart) {
+        return serviceWithCanvasAndCart(objectsJson, cart, null);
+    }
+
+    private OfficeService serviceWithCanvasAndCart(String objectsJson, List<OfficeCart> cart, String wizardLayoutJson) {
         OfficeCanvasMapper canvases = mock(OfficeCanvasMapper.class);
         OfficeCartMapper carts = mock(OfficeCartMapper.class);
+        OfficeMeetingWizardMapper wizards = mock(OfficeMeetingWizardMapper.class);
         OfficeCanvas canvas = new OfficeCanvas();
         canvas.setProjectId("FLOOR-1");
         canvas.setRevision(1);
@@ -61,7 +89,8 @@ class OfficeProposalCartValidationTest {
         canvas.setFilesJson("[]");
         when(canvases.selectList(any())).thenReturn(List.of(canvas));
         when(carts.selectList(any())).thenReturn(cart);
-        return new OfficeService(mock(OfficeWorkspaceLockMapper.class), mock(OfficeProjectService.class),
+        if (wizardLayoutJson != null) when(wizards.selectAppliedLayoutJson(any(), any(), any())).thenReturn(wizardLayoutJson);
+        return new OfficeService(mock(OfficeWorkspaceLockMapper.class), wizards, mock(OfficeProjectService.class),
             mock(OfficeProjectAccessService.class), canvases, carts,
             mock(RsdpCatalogGateway.class), mock(SharedCatalogService.class), objectMapper);
     }

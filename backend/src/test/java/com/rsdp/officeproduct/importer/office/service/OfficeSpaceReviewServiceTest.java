@@ -9,6 +9,7 @@ import com.rsdp.officeproduct.importer.office.entity.OfficeCanvas;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCanvasMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCartMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeWorkspaceLockMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardMapper;
 import com.rsdp.officeproduct.importer.service.RsdpCatalogGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -57,7 +58,7 @@ class OfficeSpaceReviewServiceTest {
         CurrentUserService currentUser = mock(CurrentUserService.class);
         OfficeWorkspaceLockMapper locks = mock(OfficeWorkspaceLockMapper.class);
         reviewService = new OfficeSpaceReviewService(projects, access, currentUser, canvasMapper, locks, json);
-        officeService = new OfficeService(locks, projects, access, canvasMapper, mock(OfficeCartMapper.class),
+        officeService = new OfficeService(locks, mock(OfficeMeetingWizardMapper.class), projects, access, canvasMapper, mock(OfficeCartMapper.class),
             mock(RsdpCatalogGateway.class), mock(SharedCatalogService.class), json);
     }
 

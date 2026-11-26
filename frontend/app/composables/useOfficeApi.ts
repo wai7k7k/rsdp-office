@@ -1,3 +1,4 @@
+import type { MeetingWizardGroupsResult, MeetingWizardLayoutCandidatesResult, MeetingWizardProductCandidatesResult, MeetingWizardReviewInput, MeetingWizardState, MeetingWizardValidationResult } from '~/types/meetingWizard'
 import type { ModuleRecommendation, ModuleRecommendationRequest, ModuleProductSelection } from '~/types/moduleRecommendation'
 import type { LayoutReferenceMark } from '~/types/layoutPlanning'
 import type { OfficeObject, CartItem, Product, ProjectFile, ProjectQuotationPreview, QuotationPricingMode, ProjectQuotationRecord, ConfirmQuotationRequest } from '~/types/office'
@@ -244,6 +245,61 @@ export function useOfficeApi() {
     return await request('POST', `/api/v1/office/floors/${encodeURIComponent(targetFloorId)}/spaces/review-confirm-all`, { baseCanvasRevision })
   }
 
+  const meetingWizardPath = (floorId: string, zoneId: string) => '/api/v1/office/floors/' + encodeURIComponent(floorId)
+    + '/spaces/' + encodeURIComponent(zoneId) + '/meeting-wizard'
+
+  function getMeetingWizard(floorId: string, zoneId: string, nodeId?: string) {
+    const suffix = nodeId ? '?nodeId=' + encodeURIComponent(nodeId) : ''
+    return request<MeetingWizardState | null>('GET', meetingWizardPath(floorId, zoneId) + suffix)
+  }
+
+  function createOrResumeMeetingWizard(floorId: string, zoneId: string, payload: { baseCanvasRevision: number; schemeToken: string | null }) {
+    return request<MeetingWizardState>('POST', meetingWizardPath(floorId, zoneId), payload)
+  }
+
+  function saveMeetingWizardAnswer(floorId: string, zoneId: string, nodeId: string,
+    payload: { wizardRevision: number; optionIds: string[]; values?: unknown }) {
+    return request<MeetingWizardState>('PUT', meetingWizardPath(floorId, zoneId) + '/answers/' + encodeURIComponent(nodeId), payload)
+  }
+
+  function saveMeetingWizardReview(floorId: string, zoneId: string,
+    payload: { wizardRevision: number; reviewInput: MeetingWizardReviewInput }) {
+    return request<MeetingWizardState>('PUT', meetingWizardPath(floorId, zoneId) + '/review', payload)
+  }
+
+  function generateMeetingWizardLayout(floorId: string, zoneId: string,
+    payload: { wizardRevision: number; canvasRevision: number; schemeToken: string | null; existingFurniturePolicy: 'ERROR' | 'REPLACE_ZONE' }): Promise<MeetingWizardLayoutCandidatesResult> {
+    return request('POST', meetingWizardPath(floorId, zoneId) + '/layout/candidates', payload)
+  }
+  function getMeetingWizardLayoutCandidates(floorId: string, zoneId: string): Promise<MeetingWizardLayoutCandidatesResult> {
+    return request('GET', meetingWizardPath(floorId, zoneId) + '/layout/candidates')
+  }
+  function selectMeetingWizardLayout(floorId: string, zoneId: string,
+    payload: { wizardRevision: number; layoutId: string; existingFurniturePolicy: 'ERROR' | 'REPLACE_ZONE' }): Promise<MeetingWizardGroupsResult> {
+    return request('PUT', meetingWizardPath(floorId, zoneId) + '/layout/selection', payload)
+  }
+  function getMeetingWizardGroups(floorId: string, zoneId: string): Promise<MeetingWizardGroupsResult> {
+    return request('GET', meetingWizardPath(floorId, zoneId) + '/groups')
+  }
+  function getMeetingWizardProductCandidates(floorId: string, zoneId: string, groupId: string,
+    payload: { wizardRevision: number; layoutId: string; limit: number; cursor?: string }): Promise<MeetingWizardProductCandidatesResult> {
+    return request('POST', meetingWizardPath(floorId, zoneId) + '/groups/' + encodeURIComponent(groupId) + '/candidates', payload)
+  }
+  function selectMeetingWizardProduct(floorId: string, zoneId: string, groupId: string,
+    payload: { wizardRevision: number; layoutId: string; rspuId: string; variantId: string; constraintFingerprint: string }): Promise<MeetingWizardGroupsResult> {
+    return request('PUT', meetingWizardPath(floorId, zoneId) + '/groups/' + encodeURIComponent(groupId) + '/selection', payload)
+  }
+  function clearMeetingWizardProduct(floorId: string, zoneId: string, groupId: string, wizardRevision: number): Promise<MeetingWizardGroupsResult> {
+    return request('DELETE', meetingWizardPath(floorId, zoneId) + '/groups/' + encodeURIComponent(groupId) + '/selection', { wizardRevision })
+  }
+  function validateMeetingWizard(floorId: string, zoneId: string, wizardRevision: number): Promise<MeetingWizardValidationResult> {
+    return request('POST', meetingWizardPath(floorId, zoneId) + '/validation', { wizardRevision })
+  }
+  async function confirmMeetingWizard(floorId: string, zoneId: string, wizardRevision: number): Promise<MeetingWizardValidationResult> {
+    const result = await request<Omit<MeetingWizardValidationResult, 'canvas' | 'cartItems'> & { canvas: CanvasDto; cartItems: CartDto[] }>(
+      'POST', meetingWizardPath(floorId, zoneId) + '/confirm', { wizardRevision })
+    return { ...result, canvas: { ...result.canvas, schemeToken: result.canvas.schemeToken ?? null }, cartItems: result.cartItems.map(cartItem) }
+  }
   async function loadCart(): Promise<CartItem[]> {
     const list = await request<CartDto[]>('GET', `/api/v1/office/projects/${requireProjectId()}/cart`)
     return list.map(cartItem)
@@ -567,6 +623,19 @@ export function useOfficeApi() {
     deleteProductBundle,
     confirmSpaceReview,
     confirmAllSpaceReviews,
+    getMeetingWizard,
+    createOrResumeMeetingWizard,
+    saveMeetingWizardAnswer,
+    saveMeetingWizardReview,
+    generateMeetingWizardLayout,
+    getMeetingWizardGroups,
+    getMeetingWizardLayoutCandidates,
+    selectMeetingWizardLayout,
+    getMeetingWizardProductCandidates,
+    selectMeetingWizardProduct,
+    clearMeetingWizardProduct,
+    validateMeetingWizard,
+    confirmMeetingWizard,
     loadCart,
     addCartItem,
     updateCartItemQty,

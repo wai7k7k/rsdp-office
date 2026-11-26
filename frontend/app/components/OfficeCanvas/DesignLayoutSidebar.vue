@@ -553,7 +553,7 @@ defineExpose({ selectModule })
                   @click="selectPreset(preset.id)"
               >
                 <span class="font-semibold">{{ referenceLayoutName || preset.label }}</span>
-                <span v-if="preset.id === recommendedPresetId" class="ml-1 rounded-none bg-[#e6f5ee] px-1 py-0.5 text-[9px] text-green">推荐</span>
+                <span v-if="preset.id === recommendedPresetId" class="ml-1 rounded-none bg-accent-tint px-1 py-0.5 text-[9px] text-accent-ink">推荐</span>
                 <span v-if="!referenceLayoutName" class="block mt-0.5 opacity-75 leading-tight">{{ preset.description }}</span>
               </button>
             </div>
@@ -645,7 +645,7 @@ defineExpose({ selectModule })
           <p v-if="confirmProblem" data-testid="confirm-problem" class="text-[10px] text-amber-600 leading-relaxed">暂不能确认：{{ confirmProblem }}</p>
           <button
               v-if="store.furnitureForZone(zone.id).length > 0 && !layoutConfirmed"
-              class="w-full px-3 py-2 rounded-none text-[11px] font-semibold bg-[#e6f5ee] text-green border border-[#d0ead9] hover:bg-[#d8f0e3] flex items-center justify-center gap-1.5"
+              class="w-full px-3 py-2 rounded-none text-[11px] font-semibold bg-accent text-white border border-accent hover:bg-accent-ink flex items-center justify-center gap-1.5"
               @click="confirmLayout"
           >
             <AppIcon name="check" size="3.5" />

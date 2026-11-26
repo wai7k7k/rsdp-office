@@ -1,0 +1,206 @@
+package com.rsdp.officeproduct.importer.office.service;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.rsdp.officeproduct.importer.common.BusinessException;
+import com.rsdp.officeproduct.importer.office.dto.CanvasDto;
+import com.rsdp.officeproduct.importer.office.dto.MeetingWizardAnswerRequest;
+import com.rsdp.officeproduct.importer.office.dto.MeetingWizardCreateRequest;
+import com.rsdp.officeproduct.importer.office.dto.MeetingWizardReviewRequest;
+import com.rsdp.officeproduct.importer.office.dto.MeetingWizardStateDto;
+import com.rsdp.officeproduct.importer.office.entity.OfficeMeetingWizard;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeCanvasMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeCartMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeWorkspaceLockMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+class OfficeMeetingWizardServiceTest {
+    private final ObjectMapper json = new ObjectMapper();
+    private OfficeProjectService projects;
+    private OfficeProjectAccessService access;
+    private OfficeWorkspaceLockMapper locks;
+    private OfficeMeetingWizardMapper wizards;
+    private OfficeCanvasMapper canvases;
+    private OfficeCartMapper carts;
+    private OfficeService officeService;
+    private MeetingWizardRuleService rules;
+    private MeetingWizardLayoutPlanner layoutPlanner;
+    private OfficeMeetingWizardService service;
+    private CanvasDto canvas;
+
+    @BeforeEach void setup() throws Exception {
+        projects = mock(OfficeProjectService.class);
+        access = mock(OfficeProjectAccessService.class);
+        locks = mock(OfficeWorkspaceLockMapper.class);
+        wizards = mock(OfficeMeetingWizardMapper.class);
+        canvases = mock(OfficeCanvasMapper.class);
+        carts = mock(OfficeCartMapper.class);
+        officeService = mock(OfficeService.class);
+        rules = new MeetingWizardRuleService(json);
+        rules.afterPropertiesSet();
+        layoutPlanner = new MeetingWizardLayoutPlanner(json);
+        layoutPlanner.afterPropertiesSet();
+        service = new OfficeMeetingWizardService(projects, access, locks, wizards, canvases, carts,
+            officeService, rules, layoutPlanner, json);
+        canvas = canvas("REAL");
+        when(officeService.getCanvas("FLOOR-1")).thenReturn(canvas);
+    }
+
+    @Test void createsWizardFromConfirmedRealSpace() {
+        when(wizards.selectByZone("FLOOR-1", "ZONE-1")).thenReturn(null);
+        MeetingWizardStateDto state = service.createOrResume("FLOOR-1", "ZONE-1", createRequest());
+
+        assertEquals("DRAFT", state.getStatus());
+        assertEquals("COLLECTING", state.getDisplayStatus());
+        assertEquals("usage", state.getCurrentNodeId());
+        assertEquals("SMALL", state.getSpace().getAreaBand());
+        assertEquals(1, state.getRevision());
+        verify(wizards).insert(any(OfficeMeetingWizard.class));
+        verify(locks).lockWorkspace("FLOOR-1");
+        verify(access).requireFloorPermission("FLOOR-1", OfficeProjectPermission.EDIT);
+    }
+
+    @Test void demoSpaceCannotCreateWizard() {
+        when(officeService.getCanvas("FLOOR-1")).thenReturn(canvas("DEMO"));
+        assertThrows(BusinessException.class,
+            () -> service.createOrResume("FLOOR-1", "ZONE-1", createRequest()));
+        verify(wizards, never()).insert(any(OfficeMeetingWizard.class));
+    }
+
+    @Test void staleWizardRevisionCannotOverwriteAnswers() {
+        OfficeMeetingWizard wizard = existingWizard();
+        wizard.setRevision(2);
+        when(wizards.selectByZone("FLOOR-1", "ZONE-1")).thenReturn(wizard);
+        MeetingWizardAnswerRequest request = new MeetingWizardAnswerRequest();
+        request.setWizardRevision(1);
+        request.setOptionIds(List.of("ROUND_TABLE"));
+
+        BusinessException error = assertThrows(BusinessException.class,
+            () -> service.saveAnswer("FLOOR-1", "ZONE-1", "usage", request));
+        assertEquals(409, error.getCode());
+        verify(wizards, never()).updateProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test void repeatedCurrentAnswerIsANoOp() throws Exception {
+        OfficeMeetingWizard wizard = existingWizard();
+        var answered = rules.answer("SMALL", rules.emptyAnswers(), "usage", answer("ROUND_TABLE", 2));
+        wizard.setAnswersJson(rules.canonical(answered.answers()));
+        wizard.setCurrentNodeId(answered.path().nextNodeId());
+        wizard.setRevision(2);
+        when(wizards.selectByZone("FLOOR-1", "ZONE-1")).thenReturn(wizard);
+
+        MeetingWizardStateDto state = service.saveAnswer("FLOOR-1", "ZONE-1", "usage", answer("ROUND_TABLE", 2));
+
+        assertEquals(2, state.getRevision());
+        assertEquals(answered.path().nextNodeId(), state.getCurrentNodeId());
+        verify(wizards, never()).updateProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test void geometryChangeIsReportedWithoutDeletingAnswers() {
+        OfficeMeetingWizard wizard = existingWizard();
+        wizard.setSpaceFingerprint("OLD");
+        when(wizards.selectByZone("FLOOR-1", "ZONE-1")).thenReturn(wizard);
+
+        MeetingWizardStateDto state = service.get("FLOOR-1", "ZONE-1");
+
+        assertEquals("INVALID", state.getDisplayStatus());
+        assertEquals("SPACE_CHANGED", state.getIssues().get(0).getCode());
+        assertNotNull(state.getAnswers());
+        assertTrue(state.getAvailableActions().isEmpty());
+    }
+
+    @Test void savesServerCalculatedReviewAndIncrementsRevision() {
+        OfficeMeetingWizard wizard = existingWizard();
+        var usage = rules.answer("SMALL", rules.emptyAnswers(), "usage", answer("ROUND_TABLE", 1));
+        String mainNode = usage.path().nextNodeId();
+        String mainOption = rules.currentCard("SMALL", usage.answers()).path("options").get(0).path("id").asText();
+        var withMain = rules.answer("SMALL", usage.answers(), mainNode, answer(mainOption, 1));
+        String chairNode = withMain.path().nextNodeId();
+        String chairOption = rules.currentCard("SMALL", withMain.answers()).path("options").get(0).path("id").asText();
+        var complete = rules.answer("SMALL", withMain.answers(), chairNode, answer(chairOption, 1));
+        wizard.setAnswersJson(rules.canonical(complete.answers()));
+        wizard.setCurrentNodeId(MeetingWizardRuleService.REVIEW_NODE);
+        wizard.setRevision(2);
+        when(wizards.selectByZone("FLOOR-1", "ZONE-1")).thenReturn(wizard);
+        when(wizards.selectById("MW-1")).thenReturn(wizard);
+        when(wizards.updateProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
+            .thenAnswer(call -> {
+                wizard.setCurrentNodeId(call.getArgument(2));
+                wizard.setAnswersJson(call.getArgument(4));
+                wizard.setRequirementsJson(call.getArgument(5));
+                wizard.setRequirementsFingerprint(call.getArgument(6));
+                wizard.setRevision(wizard.getRevision() + 1);
+                return 1;
+            });
+        MeetingWizardReviewRequest request = new MeetingWizardReviewRequest();
+        request.setWizardRevision(2);
+        request.setReviewInput(json.createObjectNode()
+            .put("normalAttendees", 4).put("peakAttendees", 4));
+
+        MeetingWizardStateDto state = service.saveReview("FLOOR-1", "ZONE-1", request);
+
+        assertEquals(3, state.getRevision());
+        assertEquals("READY_TO_GENERATE", state.getDisplayStatus());
+        assertEquals(4, state.getReview().path("roles").get(1).path("netQty").asInt());
+        verify(wizards).updateProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
+    }
+    private MeetingWizardCreateRequest createRequest() {
+        MeetingWizardCreateRequest request = new MeetingWizardCreateRequest();
+        request.setBaseCanvasRevision(7);
+        request.setSchemeToken("SCHEME");
+        return request;
+    }
+
+    private MeetingWizardAnswerRequest answer(String optionId, int revision) {
+        MeetingWizardAnswerRequest request = new MeetingWizardAnswerRequest();
+        request.setWizardRevision(revision);
+        request.setOptionIds(List.of(optionId));
+        return request;
+    }
+
+    private OfficeMeetingWizard existingWizard() {
+        OfficeMeetingWizard wizard = new OfficeMeetingWizard();
+        wizard.setWizardId("MW-1");
+        wizard.setFloorId("FLOOR-1");
+        wizard.setZoneId("ZONE-1");
+        wizard.setRuleVersion("V1.3");
+        wizard.setStatus("DRAFT");
+        wizard.setCurrentNodeId("usage");
+        wizard.setRevision(1);
+        wizard.setBaseCanvasRevision(7);
+        wizard.setBaseSchemeToken("SCHEME");
+        wizard.setSpaceFingerprint(MeetingWizardSpaceSupport.fingerprint(json,
+            MeetingWizardSpaceSupport.findZone(json.valueToTree(canvas.getObjects()), "ZONE-1")));
+        wizard.setAnswersJson("{}");
+        return wizard;
+    }
+
+    private CanvasDto canvas(String evidenceKind) {
+        CanvasDto canvas = new CanvasDto();
+        canvas.setProjectId("FLOOR-1");
+        canvas.setRevision(7);
+        canvas.setSchemeToken("SCHEME");
+        Map<String, Object> zone = new java.util.LinkedHashMap<>();
+        zone.put("id", "ZONE-1");
+        zone.put("kind", "zone");
+        zone.put("reviewUnit", "mm");
+        zone.put("evidenceKind", evidenceKind);
+        zone.put("actualWidthMm", 3000);
+        zone.put("actualDepthMm", 4000);
+        zone.put("polygon", List.of(List.of(0, 0), List.of(3000, 0), List.of(3000, 4000), List.of(0, 4000)));
+        zone.put("reviewConfirmation", Map.of("status", "CONFIRMED"));
+        canvas.setObjects(List.of(zone));
+        canvas.setFiles(List.of());
+        return canvas;
+    }
+}
+
+

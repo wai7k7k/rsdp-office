@@ -6,6 +6,7 @@ import com.rsdp.officeproduct.importer.office.dto.SaveCanvasRequest;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCanvasMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCartMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeWorkspaceLockMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardMapper;
 import com.rsdp.officeproduct.importer.service.RsdpCatalogGateway;
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +20,7 @@ class OfficeCanvasFloorValidationTest {
     private final OfficeProjectService projects = mock(OfficeProjectService.class);
     private final OfficeProjectAccessService access = mock(OfficeProjectAccessService.class);
     private final OfficeCanvasMapper canvases = mock(OfficeCanvasMapper.class);
-    private final OfficeService service = new OfficeService(locks, projects, access, canvases, mock(OfficeCartMapper.class),
+    private final OfficeService service = new OfficeService(locks, mock(OfficeMeetingWizardMapper.class), projects, access, canvases, mock(OfficeCartMapper.class),
         mock(RsdpCatalogGateway.class), mock(SharedCatalogService.class), new ObjectMapper());
 
     @Test void explicitLegacyFloorRemainsUsable() {

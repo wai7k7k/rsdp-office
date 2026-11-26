@@ -13,6 +13,7 @@ import com.rsdp.officeproduct.importer.office.entity.OfficeCart;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCanvasMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCartMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeWorkspaceLockMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardMapper;
 import com.rsdp.officeproduct.importer.service.RsdpCatalogGateway;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +32,7 @@ import java.util.stream.Collectors;
 public class OfficeService {
 
     private final OfficeWorkspaceLockMapper workspaceLocks;
+    private final OfficeMeetingWizardMapper meetingWizardMapper;
     private final OfficeProjectService projectService;
     private final OfficeProjectAccessService accessService;
     private final OfficeCanvasMapper canvasMapper;
@@ -244,7 +246,7 @@ public class OfficeService {
         CanvasDto canvas = getCanvas(projectId);
         if (canvas == null || canvas.getObjects() == null) return;
         JsonNode items = objectMapper.valueToTree(canvas.getObjects());
-        requireProposalCartMatchesFurniture(projectId, items);
+        requireProposalCartMatchesFurniture(projectId, items, canvas.getRevision());
         Map<List<String>, OfficeProductDto> checked = new HashMap<>();
         for (JsonNode item : items) {
             JsonNode selected = item.path("productSelection").path("product");
@@ -263,7 +265,31 @@ public class OfficeService {
         }
     }
 
-    private void requireProposalCartMatchesFurniture(String projectId, JsonNode items) {
+    /** Only a server-persisted, completed wizard layout may exempt a module from new procurement. */
+    public boolean isVerifiedNonPurchaseWizardModule(String floorId, Integer canvasRevision, JsonNode item) {
+        if (MeetingWizardModuleSupport.requiresProcurement(item)) return false;
+        String wizardId = item.path("meetingWizard").path("wizardId").asText();
+        if (wizardId.isBlank() || canvasRevision == null) return false;
+        String layoutJson = meetingWizardMapper.selectAppliedLayoutJson(wizardId, floorId, canvasRevision);
+        if (layoutJson == null) return false;
+        try {
+            for (JsonNode module : objectMapper.readTree(layoutJson)) {
+                if (!item.path("id").asText().equals(module.path("id").asText())) continue;
+                if (!OfficeSpaceReviewSupport.jsonEquivalent(item.path("zoneId"), module.path("zoneId"))
+                    || !OfficeSpaceReviewSupport.jsonEquivalent(item.path("meetingWizard"), module.path("meetingWizard"))
+                    || !OfficeSpaceReviewSupport.jsonEquivalent(item.path("furnitureTemplateId"), module.path("furnitureTemplateId"))) return false;
+                for (String field : new String[] {"x", "y", "w", "h", "rotation"}) {
+                    if (!OfficeSpaceReviewSupport.jsonEquivalent(item.path(field), module.path(field))) return false;
+                }
+                return true;
+            }
+            return false;
+        } catch (JsonProcessingException error) {
+            throw new BusinessException("向导已应用布局快照无法读取", error);
+        }
+    }
+
+    private void requireProposalCartMatchesFurniture(String projectId, JsonNode items, Integer canvasRevision) {
         Map<String, String> zoneNames = new LinkedHashMap<>();
         Map<String, List<JsonNode>> furnitureByZone = new LinkedHashMap<>();
         for (JsonNode item : items) {
@@ -274,7 +300,13 @@ public class OfficeService {
             } else if ("furniture".equals(kind)) {
                 zoneId = item.path("zoneId").asText(null);
                 if (StringUtils.hasText(zoneId)) {
-                    furnitureByZone.computeIfAbsent(zoneId, ignored -> new ArrayList<>()).add(item);
+                    if (!MeetingWizardModuleSupport.requiresProcurement(item)
+                        && !isVerifiedNonPurchaseWizardModule(projectId, canvasRevision, item)) {
+                        throw new BusinessException("向导复用或不采购标记未通过服务端布局核验");
+                    }
+                    if (MeetingWizardModuleSupport.requiresProcurement(item)) {
+                        furnitureByZone.computeIfAbsent(zoneId, ignored -> new ArrayList<>()).add(item);
+                    }
                 }
             }
         }
@@ -336,6 +368,7 @@ public class OfficeService {
         canvasMapper.retireProposalConfirmations(projectId);
         canvasMapper.delete(new QueryWrapper<OfficeCanvas>().eq("project_id", projectId));
         cartMapper.delete(new QueryWrapper<OfficeCart>().eq("project_id", projectId));
+        meetingWizardMapper.deleteByFloor(projectId);
     }
 
     private CanvasDto toCanvasDto(OfficeCanvas c) {
