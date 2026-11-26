@@ -158,6 +158,7 @@ export interface MeetingWizardLayoutCandidate {
     mainTableName?: string
     mainTableWidthMm?: number
     mainTableDepthMm?: number
+    layoutDescription?: string
     productAvailability?: 'AVAILABLE' | 'UNAVAILABLE'
     features?: string[]
     roles: MeetingWizardRole[]

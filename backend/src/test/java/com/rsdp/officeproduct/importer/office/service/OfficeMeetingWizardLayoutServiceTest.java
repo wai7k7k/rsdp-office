@@ -146,6 +146,43 @@ class OfficeMeetingWizardLayoutServiceTest {
         verify(office, never()).replaceSchemeCanvas(any());
         verify(carts, never()).deleteByZone(any(), any());
     }
+    @Test void guidedLayoutNamesUseActualTableRotation() {
+        var generated = guided.generate("FLOOR-1", "ZONE-1", request("ERROR"));
+
+        assertTrue(generated.getCandidates().size() >= 2);
+        assertEquals("方案 A · 横向居中", generated.getCandidates().get(0).getName());
+        assertEquals("方案 B · 纵向居中", generated.getCandidates().get(1).getName());
+    }
+    @Test void guidedRoundLayoutNameDoesNotClaimHorizontal() throws Exception {
+        configureSmallRoundWizard();
+
+        var generated = guided.generate("FLOOR-1", "ZONE-1", request("ERROR"));
+
+        assertEquals(1, generated.getCandidates().size(), "中心区域内的小幅平移不应凑成三张卡");
+        assertEquals("方案 A · 圆桌居中", generated.getCandidates().get(0).getName());
+    }
+    @Test void guidedRoundCandidatesDescribeDifferentPlacementsWhenSpaceAllows() throws Exception {
+        configureSmallRoundWizard();
+        resizeCurrentZone(6000, 6000);
+
+        var generated = guided.generate("FLOOR-1", "ZONE-1", request("ERROR"));
+
+        assertEquals(List.of("方案 A · 圆桌居中", "方案 B · 圆桌靠前", "方案 C · 圆桌靠后"),
+            generated.getCandidates().stream().map(com.rsdp.officeproduct.importer.office.dto.MeetingWizardLayoutCandidateDto::getName).toList());
+        assertEquals(3, generated.getCandidates().stream()
+            .map(item -> item.getMetrics().path("layoutDescription").asText()).distinct().count());
+        assertTrue(generated.getCandidates().stream().allMatch(item -> !item.getMetrics().path("layoutDescription").asText().isBlank()));
+    }
+    @Test void legacyCenterOffsetCardsAreRebuiltWithPlacementSemantics() throws Exception {
+        configureSmallRoundWizard();
+        guided.generate("FLOOR-1", "ZONE-1", request("ERROR"));
+        drafts.forEach(item -> item.setMetricsJson("{}"));
+
+        var regenerated = guided.generate("FLOOR-1", "ZONE-1", request("ERROR"));
+
+        assertEquals(1, regenerated.getCandidates().size());
+        assertTrue(regenerated.getCandidates().stream().allMatch(item -> item.getMetrics().hasNonNull("layoutDescription")));
+    }
     @Test void guidedGenerationDoesNotRequireProductsAndSelectionReportsMissingCatalog() {
         when(office.listOfficeProducts()).thenReturn(List.of());
         var generated = guided.generate("FLOOR-1", "ZONE-1", request("ERROR"));
@@ -368,6 +405,24 @@ class OfficeMeetingWizardLayoutServiceTest {
         assertTrue(error.getMessage().contains("需求或答案已变化"));
     }
 
+    private void configureSmallRoundWizard() throws Exception {
+        var usage = rules.answer("SMALL", rules.emptyAnswers(), "usage", answer("ROUND_TABLE"));
+        JsonNode answers = usage.answers(); String next = usage.path().nextNodeId();
+        while (!MeetingWizardRuleService.REVIEW_NODE.equals(next)) {
+            JsonNode card = rules.currentCard("SMALL", answers);
+            var result = rules.answer("SMALL", answers, next, answer(card.path("options").get(0).path("id").asText()));
+            answers = result.answers(); next = result.path().nextNodeId();
+        }
+        var input = json.createObjectNode().put("normalAttendees", 4).put("peakAttendees", 4);
+        wizard.setAnswersJson(rules.canonical(answers));
+        wizard.setRequirementsJson(rules.canonical(rules.normalizeReview("SMALL", answers, input)));
+    }
+    private void resizeCurrentZone(int width, int depth) {
+        @SuppressWarnings("unchecked") Map<String, Object> zone = (Map<String, Object>) current.get().getObjects().get(0);
+        zone.put("actualWidthMm", width); zone.put("actualDepthMm", depth);
+        zone.put("polygon", List.of(List.of(0, 0), List.of(width, 0), List.of(width, depth), List.of(0, depth)));
+        wizard.setSpaceFingerprint(MeetingWizardSpaceSupport.fingerprint(json, json.valueToTree(zone)));
+    }
     private void configureMediumObserverWizard() throws Exception {
         var usage = rules.answer("MEDIUM", rules.emptyAnswers(), "usage", answer("FORMAL_MEETING"));
         JsonNode answers = usage.answers(); String next = usage.path().nextNodeId();

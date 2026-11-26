@@ -40,7 +40,8 @@ public class MeetingWizardLayoutPlanner implements InitializingBean {
         }
     }
 
-    public record Plan(ArrayNode objects, String layoutFingerprint) {}
+    public record Plan(ArrayNode objects, String layoutFingerprint, Placement placement) {}
+    public record Placement(String key, String label, String description) {}
     private record Role(String code, int demand, int reuse, boolean purchaseIncluded) {}
     private record Template(String id, String name, String kind, String category,
                             double width, double depth, String sizeSource) {}
@@ -88,9 +89,10 @@ public class MeetingWizardLayoutPlanner implements InitializingBean {
         preferences.remove("fixedQuantity");
 
         String lastProblem = "";
-        Map<Integer, Plan> orientations = new LinkedHashMap<>();
+        Map<String, Plan> orientations = new LinkedHashMap<>();
         Map<String, Plan> alternatives = new LinkedHashMap<>();
         Set<String> seen = new java.util.HashSet<>();
+        Set<String> visualSeen = new java.util.HashSet<>();
         for (int rotation : new int[] {0, 90, 180, 270}) {
             List<Piece> rotated = pieces.stream().map(piece -> rotate(piece, rotation)).toList();
             Bounds layout = bounds(rotated);
@@ -103,11 +105,15 @@ public class MeetingWizardLayoutPlanner implements InitializingBean {
                     piece, dx, dy));
                 try {
                     OfficeLayoutValidationPolicy.requireConfirmedValid(candidate);
-                    Plan plan = new Plan(candidate, layoutFingerprint(candidate, wizardId));
+                    Placement placement = placement(xRatio, yRatio);
+                    Plan plan = new Plan(candidate, layoutFingerprint(candidate, wizardId), placement);
                     if (!seen.add(plan.layoutFingerprint())) continue;
-                    // Prefer genuinely different orientations before alternate placement regions.
-                    orientations.putIfAbsent(rotation, plan);
-                    alternatives.putIfAbsent(rotation + ":" + xRatio + ":" + yRatio, plan);
+                    // Formal fingerprints track exact drafts; visual fingerprints only suppress symmetric duplicates.
+                    if (!visualSeen.add(visualFingerprint(candidate, wizardId))) continue;
+                    String orientationKey = "round-table".equals(table.template().kind()) ? "ROUND" : Integer.toString(rotation % 180);
+                    // One representative per orientation and placement region; nearby anchors cannot fill all three cards.
+                    orientations.putIfAbsent(orientationKey, plan);
+                    alternatives.putIfAbsent(orientationKey + ":" + placement.key(), plan);
                     if (limit <= 1) return List.of(plan);
                 } catch (BusinessException invalid) {
                     lastProblem = invalid.getMessage();
@@ -144,6 +150,55 @@ public class MeetingWizardLayoutPlanner implements InitializingBean {
         } catch (JsonProcessingException error) {
             throw new BusinessException("布局指纹计算失败", error);
         }
+    }
+
+    /** Candidate-only equivalence: ignore instance identity and collapse rotations with the same visible footprint. */
+    private String visualFingerprint(JsonNode objects, String wizardId) {
+        List<ObjectNode> modules = new ArrayList<>();
+        for (JsonNode item : objects) {
+            if (!"furniture".equals(item.path("kind").asText())
+                || !wizardId.equals(item.path("meetingWizard").path("wizardId").asText())) continue;
+            ObjectNode value = json.createObjectNode();
+            value.put("roleCode", item.path("meetingWizard").path("roleCode").asText());
+            value.put("templateId", item.path("furnitureTemplateId").asText());
+            for (String field : new String[] {"x", "y", "w", "h"}) value.set(field, item.path(field).deepCopy());
+            value.put("rotation", visualRotation(item));
+            modules.add(value);
+        }
+        modules.sort(Comparator.comparing(JsonNode::toString));
+        ArrayNode snapshot = json.createArrayNode();
+        modules.forEach(snapshot::add);
+        try {
+            return MeetingWizardSpaceSupport.sha256(json.writeValueAsString(snapshot));
+        } catch (JsonProcessingException error) {
+            throw new BusinessException("布局视觉指纹计算失败", error);
+        }
+    }
+
+    private double visualRotation(JsonNode item) {
+        double rotation = normalizeRotation(item.path("rotation").asDouble());
+        String kind = item.path("moduleSnapshot").path("kind").asText();
+        String templateId = item.path("furnitureTemplateId").asText();
+        if ("round-table".equals(kind)) return 0;
+        if ("oval-table".equals(kind)) return rotation % 180;
+        boolean directedTable = "table-meeting-video-compact".equals(templateId) || "table-meeting-video-arc".equals(templateId);
+        if ("table".equals(kind) && !directedTable) return rotation % 180;
+        return rotation;
+    }
+
+    private Placement placement(double xRatio, double yRatio) {
+        double dx = xRatio - 0.5, dy = yRatio - 0.5;
+        if (Math.abs(dx) <= 0.15 && Math.abs(dy) <= 0.15) {
+            return new Placement("CENTER", "居中", "桌椅位于房间中心区域，四周预留相对均衡");
+        }
+        if (Math.abs(dx) > Math.abs(dy)) {
+            return dx < 0
+                ? new Placement("LEFT", "靠左", "整体靠左布置，右侧保留更多连续空间")
+                : new Placement("RIGHT", "靠右", "整体靠右布置，左侧保留更多连续空间");
+        }
+        return dy < 0
+            ? new Placement("FRONT", "靠前", "整体靠前布置，后侧保留更多连续空间")
+            : new Placement("BACK", "靠后", "整体靠后布置，前侧保留更多连续空间");
     }
 
     private Map<String, Role> roles(JsonNode requirements) {

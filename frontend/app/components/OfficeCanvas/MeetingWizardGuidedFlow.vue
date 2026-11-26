@@ -58,6 +58,7 @@ onMounted(async()=>{const target=view.value;if(!layouts.value.length){await load
         <span v-if="item.metrics.mainTableWidthMm">{{ item.metrics.mainTableName||'主桌' }}预留 {{ Math.round(item.metrics.mainTableWidthMm) }} × {{ Math.round(item.metrics.mainTableDepthMm||0) }} mm</span>
         <span>{{ item.metrics.seatCount }} 个座席<template v-if="item.metrics.observerSeatCount">（含旁听 {{ item.metrics.observerSeatCount }}）</template> · {{ item.metrics.furnitureCount }} 件家具预留</span>
         <span v-if="item.metrics.reuseCount">复用现有家具 {{ item.metrics.reuseCount }} 件 · 净采购 {{ item.metrics.purchaseCount }} 件</span>
+        <span v-if="item.metrics.layoutDescription">{{ item.metrics.layoutDescription }}</span>
         <div class="layout-card__features"><small v-for="feature in item.metrics.features||[]" :key="feature">{{ feature }}</small></div>
         <small class="layout-card__available">真实空间校验通过 · 商品在选品阶段单独匹配</small></div>
     </button></div><div v-if="!busy&&!layouts.length" class="guided-empty">当前没有可展示的布局候选，请返回调整需求。</div>

@@ -75,6 +75,17 @@ class MeetingWizardLayoutPlannerTest {
         assertTrue(error.getMessage().contains("未减少席位"));
     }
 
+    @Test void symmetricRoundTableRotationsProduceOnlyOneVisualCandidate() throws Exception {
+        JsonNode requirements = requirements("SMALL", "ROUND_TABLE", 4, false, false);
+        ObjectNode exactFitZone = zone(2780, 2780);
+
+        var plans = planner.plans("MW-SYMMETRIC", exactFitZone, requirements, objects(exactFitZone), 3);
+
+        assertEquals(1, plans.size(), "圆桌四椅的对称旋转不应被包装成多张布局卡");
+        assertEquals(1, furniture(plans.get(0).objects(), "MAIN_TABLE").size());
+        assertEquals(4, furniture(plans.get(0).objects(), "VISITOR_CHAIR").size());
+    }
+
     @Test void plannerReturnsMultipleDistinctValidatedDraftsWithoutApplyingThem() throws Exception {
         JsonNode requirements = requirements("SMALL", "FORMAL_MEETING", 4, false, false);
         ArrayNode original = objects(zone(4000, 4000));

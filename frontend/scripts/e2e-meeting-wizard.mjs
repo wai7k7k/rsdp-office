@@ -290,6 +290,7 @@ try {
       wizard.layoutCandidates = [{ layoutId: 'ML-A', name: '方案 A · 横向居中', layoutFingerprint: 'LAYOUT-A', zone, objects: wizard.generatedObjects,
         metrics: { furnitureCount: 7, seatCount: 6, observerSeatCount: 0, reuseCount: 2, purchaseCount: 5,
           mainTableName: '矩形会议桌', mainTableWidthMm: 2100, mainTableDepthMm: 800, productAvailability: 'AVAILABLE',
+          layoutDescription: '桌椅位于房间中心区域，四周预留相对均衡',
           features: ['6 个席位', '复用 2 件', '空间、通道与重叠校验通过'], roles: wizard.review.roles } }]
       wizard.revision++
       return route.fulfill({ json: { code: 200, data: layoutResult() } })
