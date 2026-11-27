@@ -14,7 +14,7 @@ import { defaultPresetForProductStyle, officeArrangementPreset, presetsForProduc
 import { meetingReferenceName, TRAINING_ARRANGEMENTS } from '~/utils/meetingReferenceLayout'
 import { meetingRingDescription } from '~/utils/meetingRingTable'
 
-const props = withDefaults(defineProps<{ embedded?: boolean; moduleId?: string; currentPreview?: LayoutPreview | null }>(), { embedded: false, moduleId: '', currentPreview: null })
+const props = withDefaults(defineProps<{ embedded?: boolean; externalScroll?: boolean; moduleId?: string; currentPreview?: LayoutPreview | null }>(), { embedded: false, externalScroll: false, moduleId: '', currentPreview: null })
 const emit = defineEmits<{
   preview: [value: LayoutPreview | null]
   confirmed: []
@@ -353,8 +353,8 @@ defineExpose({ selectModule })
 
 <template>
   <OfficeCanvasCustomModuleDialog v-if="showModuleDialog" :module="editingModule" :source-id="moduleGlyphId(selectedModule)" :width-mm="unitW" :depth-mm="unitD" @close="showModuleDialog = false" @saved="moduleSaved" />
-  <div :class="[embedded ? 'flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-white' : 'flex-none bg-white flex flex-col overflow-hidden transition-all duration-300', !embedded && collapsed ? 'w-12 border border-line rounded-none' : !embedded ? 'w-80 border border-line rounded-none' : '']">
-    <div v-show="!collapsed" :class="[embedded ? 'w-full' : 'w-80', 'h-full flex flex-col']">
+  <div :class="[externalScroll ? 'flex w-full flex-none flex-col bg-white' : embedded ? 'flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-white' : 'flex-none bg-white flex flex-col overflow-hidden transition-all duration-300', !embedded && collapsed ? 'w-12 border border-line rounded-none' : !embedded ? 'w-80 border border-line rounded-none' : '']">
+    <div v-show="!collapsed" :class="[embedded ? 'w-full' : 'w-80', externalScroll ? 'flex flex-col' : 'h-full flex flex-col']">
       <!-- Header -->
       <div class="relative px-3 py-2 border-b border-line flex-none bg-white">
         <button v-if="!embedded" class="absolute top-2 right-2 rounded-none p-1 hover:bg-[#f7f3ef] text-muted" title="收起侧边栏" @click="collapsed = true">
@@ -400,7 +400,7 @@ defineExpose({ selectModule })
       </div>
 
       <template v-else>
-        <div class="flex-1 min-h-0 overflow-y-auto">
+        <div :class="externalScroll ? 'flex-none' : 'flex-1 min-h-0 overflow-y-auto'">
           <!-- Same catalog and glyphs as the manual layout workspace. -->
           <div v-if="activeStep === 'module' && !embedded" class="px-3 py-2 border-b border-line" data-testid="unit-module-catalog">
             <div class="flex items-center justify-between text-[11px] font-semibold text-[#5b5751] mb-1.5"><span>单位模块 · 办公家具图例</span><span class="text-muted">{{ modules.length }} 种</span></div>

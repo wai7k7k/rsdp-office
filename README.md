@@ -54,7 +54,7 @@ pnpm install
 pnpm dev --port 3001
 ```
 
-访问 `http://localhost:3001`，前端默认调用本地 `8082` 后端。
+访问 `http://localhost:3001`。本地开发服务器将 `/api` 和 `/uploads` 同源转发到 `8082` 后端，避免跨主机名请求丢失登录 Cookie；可用 `VITE_DEV_API_PROXY_TARGET` 修改转发目标。
 
 ## 初始化本地测试账号
 

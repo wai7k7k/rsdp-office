@@ -7,7 +7,7 @@ import { confirmedLayoutProblem, defaultLayoutPreferences } from '~/utils/layout
 import { mixedPlacementProblem, planMixedLayout, referenceLayoutSnapshot, MIXED_LAYOUT_CATEGORIES, MIXED_CATEGORY_IDS } from '~/utils/mixedLayout'
 import { AREA_PER_SEAT_HINT_M2, zoneNetAreaMm2 } from '~/utils/layoutWarnings'
 
-const props = defineProps<{ categoryIds: string[]; currentPreview?: LayoutPreview | null }>()
+const props = withDefaults(defineProps<{ categoryIds: string[]; currentPreview?: LayoutPreview | null; externalScroll?: boolean }>(), { currentPreview: null, externalScroll: false })
 const emit = defineEmits<{ preview: [value: LayoutPreview | null] }>()
 const store = useOfficeStore()
 const zone = computed(() => store.zones.find(item => item.id === store.designZoneId) || null)
@@ -124,10 +124,10 @@ function apply() {
 </script>
 
 <template>
-  <section class="flex min-h-0 flex-1 flex-col" data-testid="mixed-auto-layout-panel">
+  <section :class="externalScroll ? 'flex flex-none flex-col' : 'flex min-h-0 flex-1 flex-col'" data-testid="mixed-auto-layout-panel">
     <OfficeCanvasLayoutReferencePanel v-if="referenceEditing && plan && zone" v-model="referenceEditing" :plan="plan" :zone="zone" :category-ids="categoryIds" :existing="reference" :problem="referenceMessage" @close="referenceEditing = null" @apply="applyReference" />
     <template v-else>
-    <div class="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+    <div :class="externalScroll ? 'px-3 py-3' : 'min-h-0 flex-1 overflow-y-auto px-3 py-3'">
       <div class="border-b border-line pb-2.5">
         <h3 class="text-[11px] font-semibold text-[#56614f]">组合方案</h3>
         <p class="mt-1 text-[10px] leading-relaxed text-muted">{{ categoryLabels.join(' + ') || '请先选择功能模块' }}</p>
@@ -142,9 +142,9 @@ function apply() {
           <div class="flex items-center justify-between gap-2">
             <span class="text-muted">求解目标</span>
             <div class="flex gap-1" role="radiogroup" aria-label="求解目标">
-              <button type="button" data-testid="mixed-objective-target-seats" :aria-pressed="(preferences.objective || 'target-seats') === 'target-seats'" :class="['rounded-none border px-1.5 py-0.5 text-[10px]', (preferences.objective || 'target-seats') === 'target-seats' ? 'border-[#83c95a] bg-[#eef8e7] text-[#38523a]' : 'border-line text-muted']" @click="preferences.objective = 'target-seats'">目标人数</button>
-              <button type="button" data-testid="mixed-objective-fixed-quantity" :aria-pressed="preferences.objective === 'fixed-quantity'" :class="['rounded-none border px-1.5 py-0.5 text-[10px]', preferences.objective === 'fixed-quantity' ? 'border-[#83c95a] bg-[#eef8e7] text-[#38523a]' : 'border-line text-muted']" @click="preferences.objective = 'fixed-quantity'">固定套数</button>
-              <button type="button" data-testid="mixed-objective-max-capacity" :aria-pressed="preferences.objective === 'max-capacity'" :class="['rounded-none border px-1.5 py-0.5 text-[10px]', preferences.objective === 'max-capacity' ? 'border-[#83c95a] bg-[#eef8e7] text-[#38523a]' : 'border-line text-muted']" @click="preferences.objective = 'max-capacity'">最大容量</button>
+              <button type="button" data-testid="mixed-objective-target-seats" :aria-pressed="(preferences.objective || 'target-seats') === 'target-seats'" :class="['rounded-none border px-1.5 py-0.5 text-[10px]', (preferences.objective || 'target-seats') === 'target-seats' ? 'border-accent bg-accent-tint text-accent-ink' : 'border-line text-muted']" @click="preferences.objective = 'target-seats'">目标人数</button>
+              <button type="button" data-testid="mixed-objective-fixed-quantity" :aria-pressed="preferences.objective === 'fixed-quantity'" :class="['rounded-none border px-1.5 py-0.5 text-[10px]', preferences.objective === 'fixed-quantity' ? 'border-accent bg-accent-tint text-accent-ink' : 'border-line text-muted']" @click="preferences.objective = 'fixed-quantity'">固定套数</button>
+              <button type="button" data-testid="mixed-objective-max-capacity" :aria-pressed="preferences.objective === 'max-capacity'" :class="['rounded-none border px-1.5 py-0.5 text-[10px]', preferences.objective === 'max-capacity' ? 'border-accent bg-accent-tint text-accent-ink' : 'border-line text-muted']" @click="preferences.objective = 'max-capacity'">最大容量</button>
             </div>
           </div>
           <label v-if="(preferences.objective || 'target-seats') === 'target-seats'" class="flex items-center justify-between gap-2">办公座位目标<input v-model.number="preferences.targetSeats" data-testid="mixed-target-seats" type="number" min="0" max="500" class="w-24 rounded-none border border-line px-2 py-1"></label>
@@ -179,7 +179,7 @@ function apply() {
                 :key="index"
                 type="button"
                 data-testid="mixed-layout-candidate"
-                :class="['rounded-none border px-2 py-2 text-left text-[10px] leading-snug', index === selectedCandidateIndex ? 'border-[#83c95a] bg-[#eef8e7] text-[#38523a]' : 'border-line bg-white text-muted hover:bg-[#f7f9f4]']"
+                :class="['rounded-none border px-2 py-2 text-left text-[10px] leading-snug', index === selectedCandidateIndex ? 'border-accent bg-accent-tint text-accent-ink' : 'border-line bg-white text-muted hover:bg-accent-tint']"
                 :aria-pressed="index === selectedCandidateIndex"
                 @click="selectedCandidateIndex = index"
               >
@@ -195,8 +195,8 @@ function apply() {
       </div>
     </div>
     <div class="flex-none space-y-1.5 border-t border-line bg-white p-3">
-      <button v-if="!previewReady" data-testid="mixed-layout-generate" class="w-full rounded-none border border-dashed border-[#8bc66b] bg-[#e9f8df] px-3 py-2.5 text-xs font-semibold text-[#38682d] disabled:cursor-not-allowed disabled:opacity-50" :disabled="!categoryIds.length" @click="generate">生成组合预览</button>
-      <button v-else data-testid="mixed-layout-apply" class="w-full rounded-none border border-dashed border-[#8bc66b] bg-[#e9f8df] px-3 py-2.5 text-xs font-semibold text-[#38682d] disabled:cursor-not-allowed disabled:opacity-50" :disabled="!activeCandidate || !!activeProposal?.problem || !!liveProblem" @click="apply">{{ currentPreview?.manuallyAdjusted ? '应用当前预览（含手动调整）' : '应用所选组合' }}</button>
+      <button v-if="!previewReady" data-testid="mixed-layout-generate" class="w-full rounded-none border border-dashed border-accent bg-accent px-3 py-2.5 text-xs font-semibold text-white hover:bg-accent-ink disabled:cursor-not-allowed disabled:opacity-50" :disabled="!categoryIds.length" @click="generate">生成组合预览</button>
+      <button v-else data-testid="mixed-layout-apply" class="w-full rounded-none border border-dashed border-accent bg-accent px-3 py-2.5 text-xs font-semibold text-white hover:bg-accent-ink disabled:cursor-not-allowed disabled:opacity-50" :disabled="!activeCandidate || !!activeProposal?.problem || !!liveProblem" @click="apply">{{ currentPreview?.manuallyAdjusted ? '应用当前预览（含手动调整）' : '应用所选组合' }}</button>
     </div>
     </template>
   </section>

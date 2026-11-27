@@ -13,6 +13,6 @@ public class RenderProperties {
     private String apiKey;
     /** Native DashScope API, independent of the recognition Chat Completions endpoint. */
     private String baseUrl = "https://dashscope.aliyuncs.com/api/v1";
-    private String model = "qwen-image-3.0";
+    private String model = "qwen-image-3.0-pro";
     private String storageDirectory = "uploads/render-previews";
 }

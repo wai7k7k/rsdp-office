@@ -38,15 +38,20 @@ services:
       RSDP_VISION_REFINE_ROOM_CONTOURS: ${RSDP_VISION_REFINE_ROOM_CONTOURS:-true}
       RSDP_RENDER_API_KEY: ${RSDP_RENDER_API_KEY:-${DASHSCOPE_API_KEY:-}}
       RSDP_RENDER_BASE_URL: ${RSDP_RENDER_BASE_URL:-https://dashscope.aliyuncs.com/api/v1}
-      RSDP_RENDER_MODEL: ${RSDP_RENDER_MODEL:-qwen-image-3.0}
+      RSDP_RENDER_MODEL: ${RSDP_RENDER_MODEL:-qwen-image-3.0-pro}
       RSDP_AUTH_ENABLED: ${RSDP_AUTH_ENABLED:-true}
       RSDP_AUTH_SECRET: ${RSDP_AUTH_SECRET:-}
       RSDP_AUTH_SESSION_TTL_SECONDS: ${RSDP_AUTH_SESSION_TTL_SECONDS:-43200}
       RSDP_AUTH_COOKIE_SECURE: ${RSDP_AUTH_COOKIE_SECURE:-true}
       RSDP_BOOTSTRAP_USERNAME: ${RSDP_BOOTSTRAP_USERNAME:-}
       RSDP_BOOTSTRAP_PASSWORD: ${RSDP_BOOTSTRAP_PASSWORD:-}
+      RSDP_MAIN_BASE_URL: ${RSDP_MAIN_DOCKER_BASE_URL:-http://host.docker.internal:8081}
+      RSDP_MAIN_USERNAME: ${RSDP_MAIN_USERNAME:-}
+      RSDP_MAIN_PASSWORD: ${RSDP_MAIN_PASSWORD:-}
     volumes:
-      - render_previews:/app/uploads/render-previews
+      - ../uploads/images:/app/uploads/images
+      - ../uploads/floor-plan:/app/uploads/floor-plan
+      - ../uploads/render-previews:/app/uploads/render-previews
     ports:
       - "127.0.0.1:8082:8082"
     depends_on:
@@ -74,4 +79,3 @@ services:
 
 volumes:
   postgres_data:
-  render_previews:

@@ -71,6 +71,19 @@ public interface OfficeMeetingWizardMapper extends BaseMapper<OfficeMeetingWizar
 
     @Update("""
         UPDATE office_meeting_wizard
+        SET status='DRAFT', selected_layout_id=NULL, layout_input_fingerprint=NULL,
+            layout_fingerprint=NULL, space_fingerprint=#{spaceFingerprint},
+            base_canvas_revision=#{canvasRevision}, base_scheme_token=#{schemeToken},
+            revision=revision+1, completed_at=NULL, updated_by=#{actor}, updated_at=#{updatedAt}
+        WHERE wizard_id=#{wizardId} AND revision=#{expectedRevision}
+          AND applied_canvas_revision IS NULL
+        """)
+    int rebaseUnappliedSpace(@Param("wizardId") String wizardId, @Param("expectedRevision") Integer expectedRevision,
+        @Param("spaceFingerprint") String spaceFingerprint, @Param("canvasRevision") Integer canvasRevision,
+        @Param("schemeToken") String schemeToken, @Param("actor") String actor,
+        @Param("updatedAt") LocalDateTime updatedAt);
+    @Update("""
+        UPDATE office_meeting_wizard
         SET status='DRAFT', selected_layout_id=NULL, layout_input_fingerprint=#{inputFingerprint},
             layout_fingerprint=NULL, applied_canvas_revision=NULL, existing_furniture_policy=#{policy},
             base_canvas_revision=#{canvasRevision}, base_scheme_token=#{schemeToken}, revision=revision+1,

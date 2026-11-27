@@ -21,7 +21,7 @@ class QwenImageClientTest {
         server.expect(requestTo("https://dashscope.aliyuncs.com/api/v1/services/aigc/image-generation/generation"))
             .andExpect(method(HttpMethod.POST)).andExpect(header("X-DashScope-Async","enable"))
             .andExpect(header(HttpHeaders.AUTHORIZATION,"Bearer test-secret"))
-            .andExpect(jsonPath("$.model").value("qwen-image-3.0"))
+            .andExpect(jsonPath("$.model").value("qwen-image-3.0-pro"))
             .andExpect(jsonPath("$.input.messages[0].content[0].image").value("data:image/png;base64,AQI="))
             .andExpect(jsonPath("$.input.messages[0].content[1].text").value("布局"))
             .andExpect(jsonPath("$.parameters.prompt_extend").value(false))

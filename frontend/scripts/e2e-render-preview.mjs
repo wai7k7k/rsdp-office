@@ -55,7 +55,7 @@ try {
       assert.deepEqual(body.expectedSnapshot.furniture[0].x, saved.objects[1].x)
       assert.equal(body.viewImage, undefined, '工具栏发起不带视角截图，仍用空间立体引导图')
       const job = { previewId: 'RPRE-' + submissions.length, zoneId: zone.id, zoneName: zone.name, canvasRevision: body.canvasRevision, purpose: 'CONCEPT_PREVIEW',
-        model: 'qwen-image-3.0', style: body.style, view: body.view, instructions: body.instructions, snapshot: body.expectedSnapshot,
+        model: 'qwen-image-3.0-pro', style: body.style, view: body.view, instructions: body.instructions, snapshot: body.expectedSnapshot,
         status: failedSubmission ? 'FAILED' : 'PENDING', errorMessage: failedSubmission ? '生图鉴权失败，请核对模型调用权限' : null, stale: false,
         layoutContext: {version:'physical-layout-v1',widthMm:6000,depthMm:4000,netAreaM2:20,furnitureCount:1,primaryCount:1,rowCount:1,columnCount:1,wallClearancesMm:{left:500,right:3500,top:500,bottom:700},groupGaps:[],reservedAreas:[],sourceDrawing:{status:'UNAVAILABLE'},openingsKnown:false},
         layoutGuideUrl: '/uploads/render-previews/space-guide.png', productImagesUsed: boundProduct, productReferences: boundProduct ? {version:'selected-products-multiview-v2',items:[{referenceId:'P1',productId:'SKU-SELECTED',name:'所选红色桌',variant:'1200×600',imageUrl:'/uploads/images/product.png',imageSha256:'hash',usedImageCount:3,availableImageCount:3,images:[{viewId:'P1-V1'},{viewId:'P1-V2'},{viewId:'P1-V3'}],furnitureNumbers:[1]}],sheetUrls:['/uploads/render-previews/product-board.png']} : undefined,

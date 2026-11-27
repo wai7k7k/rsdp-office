@@ -24,7 +24,9 @@ const currentZoneFurniture = computed(() => store.objects.filter((item): item is
   item.kind === 'furniture' && item.zoneId === state.value.zoneId))
 const previousWizardFurnitureCount = computed(() => currentZoneFurniture.value.filter(item =>
   !!item.meetingWizard?.wizardId).length)
-const canReplacePreviousWizardLayout = computed(() => previousWizardFurnitureCount.value > 0)
+const showExistingFurnitureChoice = computed(() => currentZoneFurniture.value.length > 0 || replaceOffered.value)
+const onlyWizardFurniture = computed(() => currentZoneFurniture.value.length > 0
+  && previousWizardFurnitureCount.value === currentZoneFurniture.value.length)
 
 watch(state, latest => {
   emit('progress', latest)
@@ -146,6 +148,15 @@ async function generateLayout(replaceExisting = false, wizardOnly = false) {
   } finally {
     busy.value = false
   }
+}
+
+function viewExistingLayout() {
+  replaceOffered.value = false
+  emit('close', state.value)
+}
+
+async function clearLayoutAndGenerate() {
+  await generateLayout(true, onlyWizardFurniture.value)
 }
 
 function guidedApplied(result: MeetingWizardValidationResult) {
@@ -429,12 +440,16 @@ async function saveReview() {
             </div>
             <p v-if="!state.review.roles.some(role => role.purchaseIncluded)">当前未选择纳入采购的家具角色，净新增数量均为 0。</p>
           </div>
-          <div v-if="state.review && !historical && canReplacePreviousWizardLayout" class="wizard-replace wizard-replace--previous" data-testid="wizard-previous-layout">
-            <strong>检测到向导生成布局（{{ previousWizardFurnitureCount }} 件）</strong>
-            <p>可直接生成新候选，无需先返回画布逐件删除。只替换本空间的向导家具，手工家具和其他空间保留；旧布局在新一轮最终确认前不会丢失。</p>
-            <button type="button" data-testid="wizard-restart-replace" :disabled="busy || state.displayStatus === 'NEEDS_INFO'" @click="generateLayout(true, true)">替换向导布局并重新生成</button>
+          <div v-if="state.review && !historical && showExistingFurnitureChoice" class="wizard-replace" data-testid="wizard-existing-layout-choice">
+            <strong v-if="currentZoneFurniture.length">当前空间已有布局（{{ currentZoneFurniture.length }} 件家具）</strong>
+            <strong v-else>当前空间已有家具，需要确认处理方式</strong>
+            <p>你可以先返回画布查看，也可以明确清除本空间现有布局后生成新候选。清除范围仅限当前空间，其他空间不受影响；新方案最终确认前，现有布局仍会保留。</p>
+            <div class="wizard-replace__actions">
+              <button type="button" class="wizard-replace__secondary" data-testid="wizard-view-existing-layout" :disabled="busy" @click="viewExistingLayout">返回查看现有布局</button>
+              <button type="button" data-testid="wizard-clear-layout-generate" :disabled="busy || state.displayStatus === 'NEEDS_INFO'" @click="clearLayoutAndGenerate">直接清除布局并生成新布局</button>
+            </div>
           </div>
-          <div v-if="state.review && !historical" class="wizard-generate">
+          <div v-else-if="state.review && !historical" class="wizard-generate">
             <div>
               <strong>下一步：生成布局并进入分组选品</strong>
               <p>按已保存的需求生成真实家具预留，并校验空间、障碍、通道与重叠。修改上方表单后请先保存。</p>
@@ -443,11 +458,7 @@ async function saveReview() {
               {{ state.status === 'DRAFT' ? '生成布局方案' : '重新生成布局候选' }}
             </button>
           </div>
-          <div v-if="replaceOffered" class="wizard-replace" role="alert">
-            <strong>当前空间已有家具，是否明确替换？</strong>
-            <p>仅删除本空间的现有家具及其购物车行，其他空间不受影响。只有最终生成项目清单时才会写入正式画布。</p>
-            <button type="button" data-testid="wizard-replace-layout" :disabled="busy" @click="generateLayout(true)">确认替换并重新生成</button>
-          </div>
+
           <div class="wizard-match-note"><strong>推荐商品前</strong><p>{{ card.matchNote }}</p></div>
         </section>
       </template>
@@ -460,7 +471,7 @@ async function saveReview() {
 </template>
 
 <style scoped>
-.meeting-wizard-panel { display: flex; flex-direction: column; width: 100%; height: 100%; pointer-events: auto; background: #f7f7f9; color: var(--color-ink); }
+.meeting-wizard-panel { display: flex; container-type: inline-size; flex-direction: column; width: 100%; height: 100%; pointer-events: auto; background: #f7f7f9; color: var(--color-ink); }
 .wizard-topbar { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 22px; border-bottom: 1px solid var(--color-line); background: #fff; }
 .wizard-space { display: flex; min-width: 0; align-items: baseline; gap: 16px; }
 .wizard-space strong { flex: none; color: var(--color-accent-ink); font-size: 16px; }
@@ -542,10 +553,8 @@ async function saveReview() {
 .wizard-replace strong { color: #8a5a12; font-size: 12px; }
 .wizard-replace p { margin: 5px 0 12px; color: #795f35; font-size: 10px; line-height: 1.6; }
 .wizard-replace button { background: #9a681c; }
-.wizard-replace--previous { border-color: var(--color-accent-line) !important; background: var(--color-accent-tint); }
-.wizard-replace--previous strong { color: var(--color-accent-ink); }
-.wizard-replace--previous p { color: var(--color-muted); }
-.wizard-replace--previous button { background: var(--color-accent); }
+.wizard-replace__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.wizard-replace button.wizard-replace__secondary { border: 1px solid #c7a96d !important; background: #fff; color: #795f35; }
 .wizard-selection__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 20px; border: 1px solid var(--color-accent-line) !important; border-radius: 9px !important; background: linear-gradient(135deg, #fff, var(--color-accent-tint)); }
 .wizard-selection__heading h2 { margin-top: 5px; font-size: 22px; }
 .wizard-selection__heading > div:first-child > p:last-child { margin-top: 8px; color: var(--color-muted); font-size: 11px; line-height: 1.65; }
@@ -604,6 +613,36 @@ async function saveReview() {
   .wizard-role-row { grid-template-columns: 1fr repeat(3, 52px); }
   .wizard-generate, .wizard-selection__heading, .wizard-selection__footer { align-items: stretch; flex-direction: column; }
   .wizard-generate button, .wizard-selection__footer button { width: 100%; }
+  .wizard-selection__totals { justify-content: space-between; gap: 8px; }
+  .wizard-footer span:last-child { display: none; }
+}
+
+/* 浏览器放大后，中央面板的宽度比视口更早变窄；按容器而非整页切换布局。 */
+@container (max-width: 900px) {
+  .wizard-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wizard-options[data-count="3"] .wizard-option:last-child { grid-column: 1 / -1; max-width: calc(50% - 8px); }
+  .wizard-space > span { display: none; }
+  .wizard-group-grid { grid-template-columns: 1fr; }
+}
+@container (max-width: 760px) {
+  .wizard-topbar { flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
+  .wizard-actions { margin-left: auto; }
+  .wizard-scroll { padding: 16px; }
+  .wizard-review__grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .wizard-review__summary { width: min(100%, 320px); }
+  .wizard-generate, .wizard-selection__heading, .wizard-selection__footer { align-items: stretch; flex-direction: column; }
+  .wizard-generate button, .wizard-selection__footer button { width: 100%; }
+}
+@container (max-width: 560px) {
+  .wizard-space { flex: 1 1 140px; }
+  .wizard-space strong { font-size: 14px; }
+  .wizard-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .wizard-options, .wizard-options[data-count="2"], .wizard-options[data-count="4"] { grid-template-columns: 1fr; }
+  .wizard-options[data-count="3"] .wizard-option:last-child { grid-column: auto; max-width: none; }
+  .wizard-fields { grid-template-columns: 1fr; }
+  .wizard-reuse-row { grid-template-columns: minmax(0, 1fr) 90px; }
+  .wizard-reuse-row .wizard-purchase:last-child { grid-column: 1 / -1; }
+  .wizard-role-row { grid-template-columns: minmax(0, 1fr) repeat(3, 52px); }
   .wizard-selection__totals { justify-content: space-between; gap: 8px; }
   .wizard-footer span:last-child { display: none; }
 }

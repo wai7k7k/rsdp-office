@@ -26,6 +26,10 @@ async function submit() {
       rememberMe: rememberMe.value,
       captchaCode: captchaRequired.value ? captchaCode.value : undefined,
     })
+    const sessionUser = await auth.me()
+    if (!sessionUser) {
+      throw new LoginError('登录状态确认失败，请检查网络或浏览器 Cookie 设置后重试', false)
+    }
     useWorkspaceStore().$reset()
     useOfficeStore().$reset()
     const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') && !route.query.redirect.startsWith('//') ? route.query.redirect : '/workspace/project-bench'

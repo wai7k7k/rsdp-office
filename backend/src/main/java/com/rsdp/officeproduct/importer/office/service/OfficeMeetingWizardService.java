@@ -10,6 +10,8 @@ import com.rsdp.officeproduct.importer.office.entity.OfficeMeetingWizard;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCanvasMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCartMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardLayoutMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardSelectionMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeWorkspaceLockMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -30,6 +32,8 @@ public class OfficeMeetingWizardService {
     private final OfficeProjectAccessService access;
     private final OfficeWorkspaceLockMapper workspaceLocks;
     private final OfficeMeetingWizardMapper wizardMapper;
+    private final OfficeMeetingWizardLayoutMapper layoutMapper;
+    private final OfficeMeetingWizardSelectionMapper selectionMapper;
     private final OfficeCanvasMapper canvasMapper;
     private final OfficeCartMapper cartMapper;
     private final OfficeService officeService;
@@ -57,7 +61,10 @@ public class OfficeMeetingWizardService {
         }
 
         OfficeMeetingWizard existing = wizardMapper.selectByZone(floorId, zoneId);
-        if (existing != null) return toState(existing, canvas, zone);
+        if (existing != null) {
+            existing = rebaseUnappliedSpace(existing, canvas, zone);
+            return toState(existing, canvas, zone);
+        }
 
         LocalDateTime now = LocalDateTime.now();
         OfficeMeetingWizard wizard = new OfficeMeetingWizard();
@@ -396,6 +403,18 @@ public class OfficeMeetingWizardService {
         return MeetingWizardSpaceSupport.findZone(json.valueToTree(canvas.getObjects()), zoneId);
     }
 
+    private OfficeMeetingWizard rebaseUnappliedSpace(OfficeMeetingWizard wizard, CanvasDto canvas, JsonNode zone) {
+        String currentFingerprint = MeetingWizardSpaceSupport.fingerprint(json, zone);
+        if (currentFingerprint.equals(wizard.getSpaceFingerprint()) || wizard.getAppliedCanvasRevision() != null) {
+            return wizard;
+        }
+        int changed = wizardMapper.rebaseUnappliedSpace(wizard.getWizardId(), wizard.getRevision(),
+            currentFingerprint, canvas.getRevision(), canvas.getSchemeToken(), access.currentUserId(), LocalDateTime.now());
+        if (changed != 1) throw new BusinessException(409, "向导已在其他页面更新，请刷新后继续");
+        layoutMapper.deleteByWizard(wizard.getWizardId());
+        selectionMapper.deleteByWizard(wizard.getWizardId());
+        return wizardMapper.selectById(wizard.getWizardId());
+    }
     private String requireCurrentSpace(OfficeMeetingWizard wizard, JsonNode zone) {
         String fingerprint = MeetingWizardSpaceSupport.fingerprint(json, zone);
         if (!fingerprint.equals(wizard.getSpaceFingerprint())) {

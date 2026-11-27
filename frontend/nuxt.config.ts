@@ -11,6 +11,18 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      proxy: {
+        '/api': {
+          target: process.env.VITE_DEV_API_PROXY_TARGET || 'http://localhost:8082',
+          changeOrigin: true,
+        },
+        '/uploads': {
+          target: process.env.VITE_DEV_API_PROXY_TARGET || 'http://localhost:8082',
+          changeOrigin: true,
+        },
+      },
+    },
     optimizeDeps: {
       include: [
         '@heroicons/vue/24/outline',

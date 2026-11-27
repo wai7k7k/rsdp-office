@@ -47,14 +47,14 @@ try {
       const body = request.postDataJSON()
       renderSubmissions.push(body)
       return respond({ previewId: 'RPRE-WM-' + renderSubmissions.length, zoneId: body.zoneId, zoneName: '白模测试区', canvasRevision: body.canvasRevision,
-        purpose: 'CONCEPT_PREVIEW', model: 'qwen-image-3.0', style: body.style, view: body.view, instructions: body.instructions,
+        purpose: 'CONCEPT_PREVIEW', model: 'qwen-image-3.0-pro', style: body.style, view: body.view, instructions: body.instructions,
         snapshot: body.expectedSnapshot, status: 'PENDING', stale: false, sourceType: body.viewImage ? 'whiteModelView' : 'spaceGuide',
         createdAt: new Date().toISOString() })
     }
     if (path.includes('/render-previews/RPRE-WM-')) {
       const id = path.split('/').pop()
       const index = Number(id.replace('RPRE-WM-', '')) - 1
-      return respond(renderSubmissions[index] ? { previewId: id, zoneId: 'Z1', zoneName: '白模测试区', canvasRevision: 3, purpose: 'CONCEPT_PREVIEW', model: 'qwen-image-3.0',
+      return respond(renderSubmissions[index] ? { previewId: id, zoneId: 'Z1', zoneName: '白模测试区', canvasRevision: 3, purpose: 'CONCEPT_PREVIEW', model: 'qwen-image-3.0-pro',
         style: renderSubmissions[index].style, view: renderSubmissions[index].view, instructions: '', snapshot: renderSubmissions[index].expectedSnapshot,
         status: 'PENDING', stale: false, sourceType: renderSubmissions[index].viewImage ? 'whiteModelView' : 'spaceGuide', createdAt: new Date().toISOString() } : null)
     }

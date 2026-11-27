@@ -1,3 +1,7 @@
+2026-11-26 [WIZARD-001](tasks/WIZARD-001-meeting-decision-foundation.md) 修复项目清单放大后小计串入商品区域：六项内容对应六列 Grid，补齐长 variantId 断行、金额不换行和引导流容器响应式。前端构建、会议向导 E2E、六列同行断言及普通/窄视口截图核查通过。
+
+2026-11-26 [WIZARD-001](tasks/WIZARD-001-meeting-decision-foundation.md) 修复浏览器放大后的决策卡挤压和自动布局滚动：中央向导按容器宽度切换单栏，右侧自动布局使用统一滚动区并自适应 320～360px。前端构建、会议向导 E2E 及窄视口截图核查通过；两项既有自动布局脚本因本地草稿读取 null 中断，未记为通过。
+
 2026-11-26 [WIZARD-001](tasks/WIZARD-001-meeting-decision-foundation.md) 修正二次向导按钮在混合家具空间不显示的问题：新增 `REPLACE_WIZARD_LAYOUT`，只替换本空间向导家具并保留手工家具，不再要求所有家具属于同一向导 ID。
 2026-11-26 [WIZARD-001](tasks/WIZARD-001-meeting-decision-foundation.md) 在新分支 `fix/meeting-wizard-image-mapping` 接入用户已确认的 V1.3 PDF 图文映射：生成器不再按 PDF 内嵌图片枚举顺序绑定，121 处运行引用唯一对应 74 张确认图片，并按 PDF 原始嵌入分辨率输出；后端专项、资产校验、前端构建和会议向导 E2E 通过。完整 Java 回归 409 项中 1 项既有效果图商品图片测试失败，与本次图文修改无关，不标记全量通过。
 

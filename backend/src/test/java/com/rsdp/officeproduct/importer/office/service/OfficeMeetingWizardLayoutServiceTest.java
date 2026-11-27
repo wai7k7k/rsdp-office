@@ -12,6 +12,8 @@ import com.rsdp.officeproduct.importer.office.entity.OfficeMeetingWizard;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCanvasMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCartMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardLayoutMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardSelectionMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeWorkspaceLockMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,8 +53,9 @@ class OfficeMeetingWizardLayoutServiceTest {
         rules.afterPropertiesSet();
         MeetingWizardLayoutPlanner planner = new MeetingWizardLayoutPlanner(json);
         planner.afterPropertiesSet();
-        service = new OfficeMeetingWizardService(projects, access, locks, wizards, mock(OfficeCanvasMapper.class), carts,
-            office, rules, planner, json);
+        service = new OfficeMeetingWizardService(projects, access, locks, wizards,
+            mock(com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardLayoutMapper.class), mock(com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardSelectionMapper.class),
+            mock(OfficeCanvasMapper.class), carts, office, rules, planner, json);
         original = canvas(7, "SCHEME", false);
         current = new AtomicReference<>(original);
         wizard = reviewedWizard();

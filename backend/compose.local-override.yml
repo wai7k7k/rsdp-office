@@ -1,0 +1,6 @@
+services:
+  office-backend:
+    ports: !override
+      - "127.0.0.1:8082:8082"
+    environment:
+      TZ: Asia/Tokyo

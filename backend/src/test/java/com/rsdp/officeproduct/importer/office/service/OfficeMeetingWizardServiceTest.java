@@ -11,6 +11,8 @@ import com.rsdp.officeproduct.importer.office.entity.OfficeMeetingWizard;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCanvasMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeCartMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardLayoutMapper;
+import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardSelectionMapper;
 import com.rsdp.officeproduct.importer.office.mapper.OfficeWorkspaceLockMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +30,8 @@ class OfficeMeetingWizardServiceTest {
     private OfficeProjectAccessService access;
     private OfficeWorkspaceLockMapper locks;
     private OfficeMeetingWizardMapper wizards;
+    private OfficeMeetingWizardLayoutMapper layouts;
+    private OfficeMeetingWizardSelectionMapper selections;
     private OfficeCanvasMapper canvases;
     private OfficeCartMapper carts;
     private OfficeService officeService;
@@ -41,6 +45,8 @@ class OfficeMeetingWizardServiceTest {
         access = mock(OfficeProjectAccessService.class);
         locks = mock(OfficeWorkspaceLockMapper.class);
         wizards = mock(OfficeMeetingWizardMapper.class);
+        layouts = mock(OfficeMeetingWizardLayoutMapper.class);
+        selections = mock(OfficeMeetingWizardSelectionMapper.class);
         canvases = mock(OfficeCanvasMapper.class);
         carts = mock(OfficeCartMapper.class);
         officeService = mock(OfficeService.class);
@@ -48,8 +54,8 @@ class OfficeMeetingWizardServiceTest {
         rules.afterPropertiesSet();
         layoutPlanner = new MeetingWizardLayoutPlanner(json);
         layoutPlanner.afterPropertiesSet();
-        service = new OfficeMeetingWizardService(projects, access, locks, wizards, canvases, carts,
-            officeService, rules, layoutPlanner, json);
+        service = new OfficeMeetingWizardService(projects, access, locks, wizards, layouts, selections,
+            canvases, carts, officeService, rules, layoutPlanner, json);
         canvas = canvas("REAL");
         when(officeService.getCanvas("FLOOR-1")).thenReturn(canvas);
     }
@@ -186,6 +192,64 @@ class OfficeMeetingWizardServiceTest {
         verify(wizards).updateProgress(any(), any(), any(), any(), any(), any(), any(), any(), any(), any());
     }
 
+    @Test void resumingChangedSpaceRebasesOnlyUnappliedLayoutDraft() {
+        OfficeMeetingWizard wizard = existingWizard();
+        var complete = completeSmallRoundTable();
+        var review = rules.normalizeReview("SMALL", complete.answers(), json.createObjectNode()
+            .put("normalAttendees", 4).put("peakAttendees", 4));
+        wizard.setAnswersJson(rules.canonical(complete.answers()));
+        wizard.setRequirementsJson(rules.canonical(review));
+        wizard.setCurrentNodeId(MeetingWizardRuleService.REVIEW_NODE);
+        wizard.setSpaceFingerprint("OLD");
+        wizard.setStatus("SELECTING");
+        wizard.setSelectedLayoutId("ML-OLD");
+        wizard.setLayoutInputFingerprint("OLD_INPUT");
+        wizard.setLayoutFingerprint("OLD_LAYOUT");
+        wizard.setRevision(41);
+        when(wizards.selectByZone("FLOOR-1", "ZONE-1")).thenReturn(wizard);
+        when(wizards.selectById("MW-1")).thenReturn(wizard);
+        when(wizards.rebaseUnappliedSpace(any(), any(), any(), any(), any(), any(), any()))
+            .thenAnswer(call -> {
+                wizard.setSpaceFingerprint(call.getArgument(2));
+                wizard.setBaseCanvasRevision(call.getArgument(3));
+                wizard.setBaseSchemeToken(call.getArgument(4));
+                wizard.setStatus("DRAFT");
+                wizard.setSelectedLayoutId(null);
+                wizard.setLayoutInputFingerprint(null);
+                wizard.setLayoutFingerprint(null);
+                wizard.setRevision(wizard.getRevision() + 1);
+                return 1;
+            });
+
+        MeetingWizardStateDto state = service.createOrResume("FLOOR-1", "ZONE-1", createRequest());
+
+        assertEquals("READY_TO_GENERATE", state.getDisplayStatus());
+        assertEquals("DRAFT", state.getStatus());
+        assertEquals(42, state.getRevision());
+        assertNull(state.getSelectedLayoutId());
+        assertNotNull(state.getAnswers());
+        assertNotNull(state.getReview());
+        assertEquals(state.getSpace().getSpaceFingerprint(), wizard.getSpaceFingerprint());
+        assertTrue(state.getIssues().stream().noneMatch(issue -> "SPACE_CHANGED".equals(issue.getCode())));
+        verify(layouts).deleteByWizard("MW-1");
+        verify(selections).deleteByWizard("MW-1");
+    }
+
+    @Test void resumingChangedSpaceDoesNotRebaseAppliedLayout() {
+        OfficeMeetingWizard wizard = existingWizard();
+        wizard.setSpaceFingerprint("OLD");
+        wizard.setStatus("COMPLETED");
+        wizard.setSelectedLayoutId("ML-APPLIED");
+        wizard.setAppliedCanvasRevision(6);
+        when(wizards.selectByZone("FLOOR-1", "ZONE-1")).thenReturn(wizard);
+
+        MeetingWizardStateDto state = service.createOrResume("FLOOR-1", "ZONE-1", createRequest());
+
+        assertEquals("INVALID", state.getDisplayStatus());
+        assertEquals("SPACE_CHANGED", state.getIssues().get(0).getCode());
+        verify(wizards, never()).rebaseUnappliedSpace(any(), any(), any(), any(), any(), any(), any());
+        verifyNoInteractions(layouts, selections);
+    }
     @Test void geometryChangeIsReportedWithoutDeletingAnswers() {
         OfficeMeetingWizard wizard = existingWizard();
         wizard.setSpaceFingerprint("OLD");

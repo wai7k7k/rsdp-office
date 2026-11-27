@@ -110,7 +110,7 @@ function clearAutomaticLayout() {
 </script>
 
 <template>
-  <aside :class="['flex flex-none flex-col overflow-hidden border-y border-r border-line bg-white', collapsed ? 'w-12' : 'w-[360px]']" data-testid="design-workflow-sidebar">
+  <aside :class="['flex flex-none flex-col overflow-hidden border-y border-r border-line bg-white', collapsed ? 'w-12' : 'w-[clamp(320px,24vw,360px)]']" data-testid="design-workflow-sidebar">
     <div v-show="!collapsed" class="flex-none border-b border-line px-3 py-2.5">
       <div class="mb-2 flex items-center justify-between gap-2">
         <button class="inline-flex items-center gap-1 text-[11px] text-muted hover:text-[#3f7f52]" @click="store.setCanvasMode('overview')">
@@ -134,8 +134,9 @@ function clearAutomaticLayout() {
       </div>
     </div>
 
-    <template v-if="activePage === 'auto' && zone">
-      <div v-show="!collapsed" class="flex-none border-b border-line bg-bg px-3 py-2">
+    <div v-if="activePage === 'auto'" v-show="!collapsed" class="min-h-0 flex-1 overflow-y-auto" data-testid="auto-layout-scroll">
+      <template v-if="zone">
+      <div class="border-b border-line bg-bg px-3 py-2">
         <div class="flex items-center justify-between gap-2">
           <label class="flex min-w-0 items-center gap-2 text-[11px] text-[#596252]">
             <span class="flex-none font-semibold">房间类型</span>
@@ -149,11 +150,10 @@ function clearAutomaticLayout() {
 
       <OfficeCanvasMeetingWizardEntryCard
         v-if="zone.zoneType === 'MEETING_ROOM' && !openSelection"
-        v-show="!collapsed"
         :zone="zone"
       />
 
-      <div v-show="!collapsed" class="flex-none border-b border-line px-3 py-2.5">
+      <div class="border-b border-line px-3 py-2.5">
         <div class="flex items-center justify-between">
           <h3 class="text-[11px] font-semibold text-[#56614f]">功能模块</h3>
           <span class="text-[9px] text-muted">可多选 · 不限制后续选品</span>
@@ -172,13 +172,14 @@ function clearAutomaticLayout() {
         <p class="mt-1 text-[9px] text-muted">多选后按组合生成，全部家具均可在产品选型中继续调整。</p>
       </div>
 
-    </template>
+      </template>
+      <OfficeCanvasMixedAutoLayoutPanel v-if="!isSingleModule" v-model:reference-editing="referenceEditing" external-scroll :category-ids="selectedCategories" :current-preview="currentPreview" @preview="forwardPreview(false, $event)" />
+      <OfficeCanvasDesignLayoutSidebar v-else ref="autoLayout" embedded external-scroll :module-id="automaticModuleId" :current-preview="currentPreview" @module-change="automaticModuleId = $event" @preview="forwardPreview(true, $event)" />
+    </div>
 
     <slot v-if="!collapsed" name="scheme-tools" />
-    <div v-show="!collapsed" class="flex min-h-0 flex-1 flex-col">
-      <OfficeCanvasMixedAutoLayoutPanel v-if="activePage === 'auto' && !isSingleModule" v-model:reference-editing="referenceEditing" :category-ids="selectedCategories" :current-preview="currentPreview" @preview="forwardPreview(false, $event)" />
-      <OfficeCanvasDesignLayoutSidebar v-else-if="activePage === 'auto'" ref="autoLayout" embedded :module-id="automaticModuleId" :current-preview="currentPreview" @module-change="automaticModuleId = $event" @preview="forwardPreview(true, $event)" />
-      <OfficeCanvasProductLayoutEditor v-else-if="activePage === 'products'" v-model:selected-id="selectedId" v-model:selected-catalog-id="selectedCatalogId" @confirmed="activePage = 'recommendations'" @select-module="selectModule" />
+    <div v-if="activePage !== 'auto'" v-show="!collapsed" class="flex min-h-0 flex-1 flex-col">
+      <OfficeCanvasProductLayoutEditor v-if="activePage === 'products'" v-model:selected-id="selectedId" v-model:selected-catalog-id="selectedCatalogId" @confirmed="activePage = 'recommendations'" @select-module="selectModule" />
       <OfficeCanvasDesignSidebar v-else v-model:selected-id="selectedId" :allowed-rspu-ids="allowedRspuIds" :show-floor-summary="!openSelection" />
     </div>
     <div v-if="activePage === 'auto' && hasLayout && !referenceEditing" v-show="!collapsed" class="flex-none border-t border-line bg-bg px-3 py-2.5" data-testid="auto-layout-next-actions">

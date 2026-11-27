@@ -56,3 +56,10 @@
 验证：Java 全量 278 项，275 通过、3 跳过。`pnpm build`、`pnpm e2e:module-recommendations`、`pnpm e2e:module-selection`、`pnpm e2e:white-model` 和 `git diff --check` 通过。UI 使用模拟 API，Java 专项验证高贴合椅子排除、茶几优先于边几、六维弱匹配及应用时复核。
 
 读取本地 rsdp 主库的 313 个在售规格，使用临时确认布局运行推荐服务。以截图的 462.65 × 530.45 mm 和允许旋转复算，旧尺寸规则产生 37 条，新规则为 0。1400 × 900 mm 对照中，旧规则有 170 条，新规则返回 3 条 1.2 米茶几规格。核对未写入用户画布或商品选品清单。
+
+## 2026-11-22 应用家具实时回读修复
+
+- 链路：`ModuleProductRecommendations.choose` → `useOfficeApi.selectModuleProduct` → Office `OfficeModuleRecommendationService.select` → `OfficeService.currentProductVariant` → `RsdpCatalogGateway.currentVariant` → RSDP `GET /api/v1/products`。推荐重新计算已命中候选，失败发生在写购物车和画布前的实时规格回读，因此 Office 本地无写入 SQL，前端捕获 400 后 Console 无 JavaScript 异常。
+- 根因：Office 请求已携带 `rspuId`，RSDP `ProductListRequest` 却无该字段，`buildListWrapper` 也无 `rspu_id` 条件；主项目静默忽略参数并返回排序首条，Office 的 ID 一致性检查将其判为不可用。
+- 修复：RSDP 增加 `rspuId` 请求字段及精确等值过滤，保留 Office 原有在售、变体、尺寸、品类和报价复核，不放宽业务校验。
+- 验证：RSDP `ProductQueryServiceTest` 59 项通过（含新增精确条件与 trimmed 参数值断言）；Office `OfficeModuleRecommendationServiceTest` 与 `RsdpCatalogGatewayTest` 共 16 项通过；重启 8081 后使用真实服务账号对两个不同在售 RSPU 分别单查，均只返回请求 ID。未点击真实“应用家具”，未写入用户方案或清单。

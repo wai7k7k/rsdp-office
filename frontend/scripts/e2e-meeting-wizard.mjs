@@ -44,8 +44,9 @@ try {
   }
   let wizard = null
   let conflictNextAnswer = false
-  let conflictNextLayout = false
+
   let invalidSpace = false
+  let conflictNextLayout = false
   let candidateGenerations = 0
   let canvasWrites = 0
   let canvasObjects = []
@@ -406,6 +407,18 @@ try {
   await panel.getByRole('button', { name: /紧凑软包会议椅/ }).click()
   await page.getByTestId('meeting-wizard-review').waitFor()
 
+  await page.setViewportSize({ width: 1100, height: 760 })
+  const narrowReview = await panel.evaluate(element => {
+    const summary = element.querySelector('.wizard-review__summary').getBoundingClientRect()
+    const form = element.querySelector('.wizard-review__form').getBoundingClientRect()
+    return { panelWidth: element.getBoundingClientRect().width, summaryBottom: summary.bottom, formTop: form.top, formWidth: form.width }
+  })
+  assert.ok(narrowReview.panelWidth < 600, JSON.stringify(narrowReview))
+  assert.ok(narrowReview.summaryBottom <= narrowReview.formTop + 1, '窄中央面板应将参考图与表单改为上下单栏')
+  assert.ok(narrowReview.formWidth >= 450, '需求核对表单应保留可读宽度，不能挤成逐字竖排')
+  await page.screenshot({ path: screenshotDir + '/03a-requirements-review-narrow.png', fullPage: true })
+  await page.setViewportSize({ width: 1700, height: 1100 })
+
   await page.getByTestId('wizard-normal-attendees').fill('4')
   await page.getByTestId('wizard-peak-attendees').fill('6')
   const chairReuse = panel.locator('.wizard-reuse-row').filter({ hasText: '主桌会议椅' })
@@ -424,6 +437,19 @@ try {
   await page.getByText('需求核对已保存', { exact: true }).waitFor()
   assert.equal(await entry.getByTestId('meeting-wizard-start').innerText(), '查看需求核对')
   await page.screenshot({ path: screenshotDir + '/04-sidebar-entry-saved.png', fullPage: true })
+  await page.setViewportSize({ width: 1100, height: 640 })
+  const autoScroll = page.getByTestId('auto-layout-scroll')
+  const scrollMetrics = await autoScroll.evaluate(element => {
+    const style = getComputedStyle(element)
+    return { clientHeight: element.clientHeight, scrollHeight: element.scrollHeight, overflowY: style.overflowY, sidebarWidth: element.closest('[data-testid="design-workflow-sidebar"]').getBoundingClientRect().width }
+  })
+  assert.equal(scrollMetrics.overflowY, 'auto')
+  assert.ok(scrollMetrics.scrollHeight > scrollMetrics.clientHeight, JSON.stringify(scrollMetrics))
+  assert.equal(scrollMetrics.sidebarWidth, 320)
+  await autoScroll.evaluate(element => { element.scrollTop = element.scrollHeight })
+  assert.ok(await autoScroll.evaluate(element => element.scrollTop > 0), '自动布局入口卡、功能模块和组合方案应在同一滚动区内可达')
+  await page.screenshot({ path: screenshotDir + '/04a-sidebar-auto-scroll-narrow.png', fullPage: true })
+  await page.setViewportSize({ width: 1700, height: 1100 })
   await entry.getByTestId('meeting-wizard-start').click()
   await page.getByTestId('meeting-wizard-review').waitFor()
   assert.equal(await page.getByTestId('wizard-normal-attendees').inputValue(), '4')
@@ -431,14 +457,27 @@ try {
 
   conflictNextLayout = true
   await page.getByTestId('wizard-generate-layout').click()
-  await page.getByText('当前空间已有家具，是否明确替换？', { exact: true }).waitFor()
+  const existingChoice = page.getByTestId('wizard-existing-layout-choice')
+  await existingChoice.waitFor()
+  await page.getByText('当前空间已有家具，需要确认处理方式', { exact: true }).waitFor()
   await page.screenshot({ path: screenshotDir + '/05-existing-furniture-confirmation.png', fullPage: true })
-  await page.getByTestId('wizard-replace-layout').click()
+  const viewExistingRefresh = page.waitForResponse(response => response.url().endsWith('/meeting-wizard') && response.request().method() === 'GET')
+  await page.getByTestId('wizard-view-existing-layout').click()
+  await viewExistingRefresh
+  await panel.waitFor({ state: 'detached' })
+  assert.equal(await page.locator('[data-id^="MWF-"]').count(), 0, '返回查看现有布局不得生成或清除家具')
+  await entry.getByTestId('meeting-wizard-start').click()
+  await page.getByTestId('meeting-wizard-review').waitFor()
+  await page.getByTestId('wizard-generate-layout').click()
+  await existingChoice.waitFor()
+  await page.getByTestId('wizard-clear-layout-generate').click()
   await page.waitForTimeout(1000)
   if (!await page.getByTestId('wizard-layout-card').count()) { console.log('DEBUG ERRORS', pageErrors); console.log('DEBUG BODY', (await page.locator('body').innerText()).slice(-4000)); await page.screenshot({ path: screenshotDir + '/debug-layout.png', fullPage: true }) }
   await page.getByTestId('wizard-layout-card').first().waitFor({ timeout: 5000 })
+  assert.equal(wizard.existingFurniturePolicy, 'REPLACE_ZONE')
   assert.equal(await page.locator('[data-id^="MWF-"]').count(), 0)
   assert.equal(await page.getByTestId('wizard-layout-card').count(), 1)
+  assert.equal(await page.getByTestId('wizard-layout-card').first().getByText('桌椅位于房间中心区域，四周预留相对均衡', { exact: true }).count(), 1)
   await page.screenshot({ path: screenshotDir + '/06-layout-cards.png', fullPage: true })
   const regenerated = page.waitForResponse(response => response.url().endsWith('/meeting-wizard/layout/candidates') && response.request().method() === 'POST')
   await page.getByTestId('wizard-regenerate-layout').click()
@@ -486,6 +525,31 @@ try {
   await page.getByRole('heading', { name: '项目清单预览', exact: true }).waitFor()
   assert.equal(await page.locator('[data-id^="MWF-"]').count(), 0)
   await page.screenshot({ path: screenshotDir + '/07-project-list.png', fullPage: true })
+  await page.setViewportSize({ width: 1100, height: 760 })
+  const procurementLayout = await panel.locator('.procurement__row').evaluateAll(rows => rows.map(row => {
+    const cells = Array.from(row.children)
+    const boxes = cells.map(cell => cell.getBoundingClientRect())
+    return {
+      cellCount: cells.length,
+      columnCount: getComputedStyle(row).gridTemplateColumns.split(' ').length,
+      ordered: boxes.every((box, index) => index === 0 || box.left > boxes[index - 1].left),
+      centeredOnOneRow: boxes.every(box => Math.abs((box.top + box.height / 2) - (boxes[0].top + boxes[0].height / 2)) < 1),
+      detailWrap: getComputedStyle(row.querySelector('small') || row.firstElementChild).overflowWrap,
+      numericWhitespace: getComputedStyle(cells[1]).whiteSpace,
+    }
+  }))
+  assert.ok(procurementLayout.length > 0)
+  for (const row of procurementLayout) {
+    assert.equal(row.cellCount, 6)
+    assert.equal(row.columnCount, 6, '清单必须显式定义六列，小计不能落入下一行')
+    assert.equal(row.ordered, true, JSON.stringify(row))
+    assert.equal(row.centeredOnOneRow, true, '商品、单价和小计必须保持在同一数据行')
+    assert.equal(row.numericWhitespace, 'nowrap')
+  }
+  assert.equal(procurementLayout[1].detailWrap, 'anywhere', '长商品名称和 variantId 必须允许断行')
+  assert.equal(await panel.locator('.procurement').evaluate(element => getComputedStyle(element).overflowX), 'auto')
+  await page.screenshot({ path: screenshotDir + '/07a-project-list-narrow.png', fullPage: true })
+  await page.setViewportSize({ width: 1700, height: 1100 })
   await page.getByTestId('wizard-confirm-project').click()
   await page.getByRole('heading', { name: '项目清单已生成', exact: true }).waitFor()
   await page.getByRole('button', { name: '查看画布', exact: true }).click()
@@ -511,19 +575,35 @@ try {
   await page.getByRole('button', { name: '继续调整选品', exact: true }).click()
   await page.getByRole('button', { name: '更换布局', exact: true }).click()
   await page.getByRole('button', { name: '返回需求核对', exact: true }).first().click()
-  const previousLayout = page.getByTestId('wizard-previous-layout')
+  const previousLayout = page.getByTestId('wizard-existing-layout-choice')
   await previousLayout.waitFor()
-  assert.match(await previousLayout.innerText(), /7 件/)
+  assert.match(await previousLayout.innerText(), /8 件家具/)
+  assert.equal(await page.getByTestId('wizard-generate-layout').count(), 0, '已有布局时应先让用户选择，不再提供会直接 409 的普通生成按钮')
+  await previousLayout.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: screenshotDir + '/05b-existing-layout-choice.png', fullPage: true })
+  const viewPreviousRefresh = page.waitForResponse(response => response.url().endsWith('/meeting-wizard') && response.request().method() === 'GET')
+  await page.getByTestId('wizard-view-existing-layout').click()
+  await viewPreviousRefresh
+  await panel.waitFor({ state: 'detached' })
+  assert.equal(await page.locator('[data-id^="MWF-"]').count(), 7)
+  assert.equal(await page.locator('[data-id="MANUAL-KEEP"]').count(), 1)
+  await entry.getByTestId('meeting-wizard-start').click()
+  await page.getByRole('heading', { name: '项目清单已生成', exact: true }).waitFor()
+  await page.getByRole('button', { name: '继续调整选品', exact: true }).click()
+  await page.getByRole('button', { name: '更换布局', exact: true }).click()
+  await page.getByRole('button', { name: '返回需求核对', exact: true }).first().click()
+  await previousLayout.waitFor()
   await page.getByTestId('wizard-peak-attendees').fill('5')
   await page.getByRole('button', { name: '更新需求核对', exact: true }).click()
   await page.getByText('需求核对已保存，现在可以生成当前空间的试排布局。', { exact: true }).waitFor()
   const generationsBeforeRestart = candidateGenerations
-  await page.getByTestId('wizard-restart-replace').click()
+  await page.getByTestId('wizard-clear-layout-generate').click()
   await page.getByTestId('wizard-layout-card').first().waitFor()
   assert.equal(candidateGenerations, generationsBeforeRestart + 1)
-  assert.equal(wizard.existingFurniturePolicy, 'REPLACE_WIZARD_LAYOUT')
+  assert.equal(wizard.existingFurniturePolicy, 'REPLACE_ZONE', '混合家具时，用户明确选择清除本空间现有布局')
   assert.equal(canvasWrites, 0, '第二轮生成候选仍不得额外写正式画布')
   assert.equal(await page.locator('[data-id^="MWF-"]').count(), 7, '新一轮最终确认前保留上一轮正式布局')
+  assert.equal(await page.locator('[data-id="MANUAL-KEEP"]').count(), 1, '生成候选时不得提前清除手工家具')
   const closedRefresh = page.waitForResponse(response => response.url().endsWith('/meeting-wizard') && response.request().method() === 'GET')
   await page.getByRole('button', { name: '退出并保存进度', exact: true }).click()
   await closedRefresh
