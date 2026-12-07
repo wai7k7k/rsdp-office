@@ -149,12 +149,30 @@ class OfficeMeetingWizardLayoutServiceTest {
         verify(office, never()).replaceSchemeCanvas(any());
         verify(carts, never()).deleteByZone(any(), any());
     }
+    @Test void guidedCandidatesExposeMorphologyScoresAndReasons() {
+        var generated = guided.generate("FLOOR-1", "ZONE-1", request("ERROR"));
+
+        assertFalse(generated.getCandidates().isEmpty());
+        for (var candidate : generated.getCandidates()) {
+            assertEquals("BOARDROOM", candidate.getMetrics().path("morphologyKey").asText());
+            assertTrue(candidate.getMetrics().path("score").isInt());
+            assertTrue(candidate.getMetrics().path("scoreReasons").isArray());
+            assertTrue(candidate.getMetrics().path("scorePenalties").isArray());
+            assertFalse(candidate.getMetrics().path("scoreDimensions").isMissingNode());
+        }
+        for (int index = 1; index < generated.getCandidates().size(); index++) {
+            assertTrue(generated.getCandidates().get(index - 1).getMetrics().path("score").asInt()
+                >= generated.getCandidates().get(index).getMetrics().path("score").asInt());
+        }
+    }
+
     @Test void guidedLayoutNamesUseActualTableRotation() {
         var generated = guided.generate("FLOOR-1", "ZONE-1", request("ERROR"));
 
         assertTrue(generated.getCandidates().size() >= 2);
-        assertEquals("方案 A · 横向居中", generated.getCandidates().get(0).getName());
-        assertEquals("方案 B · 纵向居中", generated.getCandidates().get(1).getName());
+        assertTrue(generated.getCandidates().get(0).getName().matches("方案 A · (横向|纵向) · 董事会议 · \\d+ 分"));
+        assertTrue(generated.getCandidates().get(1).getName().matches("方案 B · (横向|纵向) · 董事会议 · \\d+ 分"));
+        assertNotEquals(generated.getCandidates().get(0).getName().split(" · ")[1], generated.getCandidates().get(1).getName().split(" · ")[1]);
     }
     @Test void guidedRoundLayoutNameDoesNotClaimHorizontal() throws Exception {
         configureSmallRoundWizard();
@@ -162,19 +180,16 @@ class OfficeMeetingWizardLayoutServiceTest {
         var generated = guided.generate("FLOOR-1", "ZONE-1", request("ERROR"));
 
         assertEquals(1, generated.getCandidates().size(), "中心区域内的小幅平移不应凑成三张卡");
-        assertEquals("方案 A · 圆桌居中", generated.getCandidates().get(0).getName());
+        assertTrue(generated.getCandidates().get(0).getName().matches("方案 A · 圆桌 · 圆桌会议 · \\d+ 分"));
     }
-    @Test void guidedRoundCandidatesDescribeDifferentPlacementsWhenSpaceAllows() throws Exception {
+    @Test void guidedRoundCandidatesDoNotUseAnchorOffsetsAsDistinctDesigns() throws Exception {
         configureSmallRoundWizard();
         resizeCurrentZone(6000, 6000);
 
         var generated = guided.generate("FLOOR-1", "ZONE-1", request("ERROR"));
 
-        assertEquals(List.of("方案 A · 圆桌居中", "方案 B · 圆桌靠前", "方案 C · 圆桌靠后"),
-            generated.getCandidates().stream().map(com.rsdp.officeproduct.importer.office.dto.MeetingWizardLayoutCandidateDto::getName).toList());
-        assertEquals(3, generated.getCandidates().stream()
-            .map(item -> item.getMetrics().path("layoutDescription").asText()).distinct().count());
-        assertTrue(generated.getCandidates().stream().allMatch(item -> !item.getMetrics().path("layoutDescription").asText().isBlank()));
+        assertEquals(1, generated.getCandidates().size());
+        assertTrue(generated.getCandidates().get(0).getMetrics().path("layoutDescription").asText().contains("居中"));
     }
     @Test void legacyCenterOffsetCardsAreRebuiltWithPlacementSemantics() throws Exception {
         configureSmallRoundWizard();

@@ -55,6 +55,18 @@ public final class MeetingWizardSpaceSupport {
     public static String fingerprint(ObjectMapper mapper, JsonNode zone) {
         try {
             ObjectNode snapshot = OfficeSpaceReviewSupport.snapshot(mapper, zone);
+            for (String field : new String[] {"layoutPreferences", "layoutRegions"}) {
+                if (zone.hasNonNull(field)) snapshot.set(field, zone.get(field).deepCopy());
+            }
+            if (snapshot.path("layoutPreferences").isObject()) {
+                ObjectNode preferences = (ObjectNode) snapshot.get("layoutPreferences");
+                // These are planner outputs, not space inputs; channels/exclusions remain fingerprinted.
+                preferences.remove("targetSeats");
+                preferences.remove("objective");
+                preferences.remove("mixed");
+                preferences.remove("fixedQuantity");
+                if (preferences.isEmpty()) snapshot.remove("layoutPreferences");
+            }
             for (String field : new String[] {"sourceAnalysisId", "sourceAnalysisRevision", "evidenceKind"}) {
                 if (zone.hasNonNull(field)) snapshot.set(field, zone.get(field).deepCopy());
             }

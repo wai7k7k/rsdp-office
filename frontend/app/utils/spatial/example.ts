@@ -1,5 +1,6 @@
 import type { FloorPlanAnalysisResponse } from '~/types/floorPlan'
 import type { ZoneObject, ZoneType } from '~/types/office'
+import { doorOnWall } from './obstacles'
 
 export function officeReviewExample(): { plan: FloorPlanAnalysisResponse; zones: ZoneObject[] } {
   const definitions: Array<[string, string, ZoneType, number, number, number, number]> = [
@@ -31,7 +32,13 @@ export function officeReviewExample(): { plan: FloorPlanAnalysisResponse; zones:
     unitResolution: { canonicalUnit: 'mm', confirmed: true, evidenceKind: 'DEMO' },
     rooms: zones.map(zone => ({ roomId: zone.id, roomType: zone.zoneType, label: zone.name, polygon: zone.polygon, widthMm: zone.actualWidthMm, depthMm: zone.actualDepthMm, geometrySource: 'manual_geometry' })),
   }
-  zones.forEach(zone => { zone.sourcePolygon = zone.polygon?.map(([x, y]) => [x, y]) })
+  zones.forEach(zone => {
+    zone.sourcePolygon = zone.polygon?.map(([x, y]) => [x, y])
+    if (zone.zoneType === 'MEETING_ROOM') {
+      const door = doorOnWall(zone, { x: zone.x + zone.w / 2, y: -zone.y }, 900, 'DOOR-' + zone.id)
+      zone.obstacles = door ? [door] : []
+    }
+  })
   const listOrder = [0, 1, 2, 3, 7, 9, 4, 5, 6, 8, 10, 11]
   return { plan, zones: listOrder.map(index => zones[index]) }
 }

@@ -1,0 +1,1 @@
+{"id":"FIXTURE","kind":"zone","zoneType":"MEETING_ROOM","reviewUnit":"mm","polygon":[[0,0],[6000,0],[6000,6000],[0,6000]],"obstacles":[{"obstacleId":"SHAFT-1","kind":"SHAFT","spaceId":"FIXTURE","geometry":{"type":"POLYGON","coordinateSystem":"WORLD_MM","outer":[[5400,0],[6000,0],[6000,-600],[5400,-600]]}}],"expectSuccess":true}

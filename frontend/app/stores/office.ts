@@ -41,7 +41,7 @@ import { applyDesignCorrections } from '~/utils/spatial/designCorrections'
 import { drawingMatchesPlan, recognitionRunning } from '~/utils/drawingContext'
 import type { LayoutChannel, LayoutPreferences, LayoutProposal } from '~/types/layoutPlanning'
 import type { LayoutRegion, SpatialFacility, SpatialObstacle } from '~/types/spatial'
-import { migrateLegacyDoorClearances, migrateLayoutExclusions, obstacleRing } from '~/utils/spatial/obstacles'
+import { migrateLegacyDoorClearances, migrateLayoutExclusions, obstacleRing, doorGateBlocker } from '~/utils/spatial/obstacles'
 import { layoutRegionProblem, layoutRegionRing, measureLayoutRegionWallOffsets } from '~/utils/spatial/layoutRegions'
 import { facilityCanvasPoints, facilityProblem } from '~/utils/spatial/facilities'
 import { layoutSourceKey, furnitureSeatCount, confirmedLayoutProblem, confirmedLayoutWarning } from '~/utils/layoutPlanning'
@@ -290,7 +290,8 @@ export const useOfficeStore = defineStore('office', {
     layoutEntryBlocker(): string | null {
       if (this.layoutBlocker) return this.layoutBlocker
       const pending = this.pendingReviewZones
-      return pending.length ? '还有 ' + pending.length + ' 个空间待复核确认，请逐个确认或点击「一键复核」' : null
+      if (pending.length) return '还有 ' + pending.length + ' 个空间待复核确认，请逐个确认或点击「一键复核」'
+      return null
     },
     spaceTemplateCurrent(): boolean {
       return this.canEnterLayout && !!this.spaceTemplate && templateMatches(this.spaceTemplate, this.zones, this.floorPlan)
@@ -375,7 +376,7 @@ export const useOfficeStore = defineStore('office', {
         } catch { /* Keep the editable canvas even if its saved template cannot currently be fetched. */ }
       }
       if (this.workspaceId !== workspaceId || storageScope !== useAuth().storageScope.value) return
-      if (this.layoutEntryBlocker) {
+      if (this.canvasMode === 'design' && this.designZoneEntryBlocker(this.designZoneId)) {
         this.canvasMode = 'overview'
         this.designZoneId = null
       }
@@ -591,7 +592,7 @@ export const useOfficeStore = defineStore('office', {
       if (idx === -1) return
       this.objectUpdate(() => {
         Object.assign(this.objects[idx], patch)
-        if (this.objects[idx].kind === 'zone' && ['polygon', 'x', 'y', 'w', 'h', 'zoneType', 'pixelToMeter', 'obstacles'].some(key => key in patch)) {
+        if (this.objects[idx].kind === 'zone' && ['polygon', 'x', 'y', 'w', 'h', 'zoneType', 'pixelToMeter', 'obstacles', 'meetingSemantics'].some(key => key in patch)) {
           const zone = this.objects[idx] as ZoneObject
           zone.confirmed = false
           zone.confirmedAt = undefined
@@ -983,7 +984,6 @@ export const useOfficeStore = defineStore('office', {
     },
 
     setCanvasMode(mode: CanvasMode, zoneId?: string | null) {
-      if (mode === 'design' && this.layoutEntryBlocker) return false
       if (mode === 'design') return this.enterDesign(zoneId || this.zones[0]?.id || '')
       this.canvasMode = mode
       this.designZoneId = zoneId ?? null
@@ -1017,8 +1017,16 @@ export const useOfficeStore = defineStore('office', {
       const zone = this.zones.find(zone => zone.zoneType === 'OPEN_OFFICE') || this.zones[0]
       return zone?.id || null
     },
+    designZoneEntryBlocker(zoneId: string | null): string | null {
+      if (this.layoutEntryBlocker) return this.layoutEntryBlocker
+      const zone = this.zones.find(item => item.id === zoneId)
+      if (!zone) return '请选择有效的排版空间'
+      const gate = useRuntimeConfig().public.doorGateEnabled
+      if (gate === false || gate === 'false' || gate === '0') return null
+      return doorGateBlocker(zone)
+    },
     enterDesign(zoneId: string) {
-      if (this.layoutEntryBlocker || !this.zones.some(zone => zone.id === zoneId)) return false
+      if (this.designZoneEntryBlocker(zoneId)) return false
       if (!this.spaceTemplateCurrent) this.spaceTemplate = this.captureSpaceTemplate()
       this.zones.forEach(zone => { zone.spaceTemplateId = this.spaceTemplate!.templateId; zone.templateSpaceId = zone.id })
       this.canvasMode = 'design'
@@ -1195,13 +1203,21 @@ export const useOfficeStore = defineStore('office', {
         const points = facilityCanvasPoints(zone, facility).map(([x, y]): [number, number] => [centroid.x + (x - centroid.x) * cos - (y - centroid.y) * sin, centroid.y + (x - centroid.x) * sin + (y - centroid.y) * cos])
         return { ...facility, pointsMm: points.map(([x, y]): [number, number] => [x, y * factor]) }
       })
+      const meetingSemantics = zone.meetingSemantics ? { ...zone.meetingSemantics } : undefined
+      if (meetingSemantics?.podium && centroid) {
+        const podium = meetingSemantics.podium
+        const x = podium.x + podium.w / 2, y = podium.y + podium.h / 2
+        const centerX = centroid.x + (x - centroid.x) * cos - (y - centroid.y) * sin
+        const centerY = centroid.y + (x - centroid.x) * sin + (y - centroid.y) * cos
+        meetingSemantics.podium = { ...podium, x: centerX - podium.w / 2, y: centerY - podium.h / 2, rotation: podium.rotation + angleDeg }
+      }
       if (zone.reviewUnit === 'mm') {
         const layoutProblem = zoneLayoutProblem({ ...zone, polygon, obstacles })
         if (layoutProblem) return layoutProblem
       }
       const bounds = polygonBoundsMm(polygon)!
       this.updateObject(id, {
-        polygon, obstacles, layoutRegions, facilities, x: bounds.minX, y: bounds.minY, w: bounds.maxX - bounds.minX, h: bounds.maxY - bounds.minY,
+        polygon, obstacles, layoutRegions, facilities, meetingSemantics, x: bounds.minX, y: bounds.minY, w: bounds.maxX - bounds.minX, h: bounds.maxY - bounds.minY,
         actualWidthMm: zone.reviewUnit === 'mm' ? bounds.maxX - bounds.minX : undefined,
         actualDepthMm: zone.reviewUnit === 'mm' ? bounds.maxY - bounds.minY : undefined,
         geometrySource: 'manual_geometry',

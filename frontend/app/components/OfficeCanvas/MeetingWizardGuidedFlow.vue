@@ -55,6 +55,9 @@ onMounted(async()=>{const target=view.value;if(!layouts.value.length){await load
     <div class="guided-heading"><div><h2>选择空间布局</h2><p>以下方案均已通过当前空间、障碍、通道和家具重叠校验，此时尚未修改正式画布。</p></div><button @click="emit('back')">返回需求核对</button></div>
     <div class="layout-grid"><button v-for="item in layouts" :key="item.layoutId" class="layout-card" data-testid="wizard-layout-card" :class="{'layout-card--selected':selectedLayoutId===item.layoutId}" @click="selectedLayoutId=item.layoutId">
       <OfficeCanvasMeetingWizardLayoutPreview :candidate="item"/><div class="layout-card__body"><strong>{{ item.name }}</strong>
+        <div v-if="item.metrics.score != null" class="layout-card__score" data-testid="wizard-layout-score"><b>{{ item.metrics.morphologyLabel || item.metrics.morphologyKey }}</b><strong>{{ item.metrics.score }} 分</strong></div>
+        <ul v-if="item.metrics.scoreReasons?.length" class="layout-card__reasons"><li v-for="reason in item.metrics.scoreReasons.slice(0,3)" :key="reason">{{ reason }}</li></ul>
+        <ul v-if="item.metrics.scorePenalties?.length" class="layout-card__penalties"><li v-for="penalty in item.metrics.scorePenalties" :key="penalty">失分：{{ penalty }}</li></ul>
         <span v-if="item.metrics.mainTableWidthMm">{{ item.metrics.mainTableName||'主桌' }}预留 {{ Math.round(item.metrics.mainTableWidthMm) }} × {{ Math.round(item.metrics.mainTableDepthMm||0) }} mm</span>
         <span>{{ item.metrics.seatCount }} 个座席<template v-if="item.metrics.observerSeatCount">（含旁听 {{ item.metrics.observerSeatCount }}）</template> · {{ item.metrics.furnitureCount }} 件家具预留</span>
         <span v-if="item.metrics.reuseCount">复用现有家具 {{ item.metrics.reuseCount }} 件 · 净采购 {{ item.metrics.purchaseCount }} 件</span>
@@ -105,6 +108,7 @@ onMounted(async()=>{const target=view.value;if(!layouts.value.length){await load
 @container (max-width:520px){
   .layout-grid,.product-grid{grid-template-columns:1fr}
 }
+.layout-card__score{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:var(--color-accent-ink)}.layout-card__score strong{font-size:15px}.layout-card__reasons,.layout-card__penalties{margin:8px 0 0;padding-left:16px;font-size:10px;line-height:1.6;color:#276b55}.layout-card__penalties{color:#a33f54}
 </style>
 
 

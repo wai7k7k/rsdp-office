@@ -277,3 +277,13 @@ RENDER-005 更新：RenderLayoutContext 从不可变当前设计计算多边形�
 `office_meeting_wizard` 按楼层与空间唯一，保存规则版本、答案、规范化需求、空间/需求/布局指纹、应用画布修订和乐观锁 revision；正式画布、商品、购物车与整案确认仍使用既有表。写操作复用楼层工作区事务锁，空间几何变化只使当前向导过期，不静默删除答案。W05 在服务端生成世界毫米坐标并复用正式几何校验，明确替换后才清理目标空间家具与购物车；W06 从当前画布实时推导角色组，不维护另一份组副本。任务范围、资料差异与验证证据见 [WIZARD-001](tasks/WIZARD-001-meeting-decision-foundation.md)。
 
 前端在会议室自动布局侧栏提供紫色入口，通过 Teleport 在中央画布工作区展示 V1.3 图文选项卡；GET 的 `nodeId` 仅用于当前或历史卡片只读回退，修改仍通过原答案接口由服务端清理不兼容下游答案。PDF 展示元数据由 `card-presentations.json` 提供，原始图片作为前端静态资源发布。生成成功后写回同一 Pinia 正式画布，继续进入可查看各角色数量、复用、净新增和预留尺寸；图块、需求数量与分组进度均不冒充真实 SKU 或采购清单，W07～W10 尚未实施。
+
+### 8.1 会议布局 Phase 2a（确定性实现）
+
+`ZoneObject.meetingSemantics` 为可选 JSON 字段：`screenWall` 使用相邻轮廓顶点索引，`podium` 使用房间毫米坐标中的未旋转左上角、宽深和绕中心角度，`mainEntranceObstacleId` 指向现有 `DOOR_CLEARANCE`，另有可选 `podiumGapMm`。前端 `spatial/semantics.ts` 与 Java `MeetingRoomSemantics` 共用缺省值和校验规则；障碍 `WORLD_MM` Y 向上，进入房间布局语义时转换到轮廓的 Y 向下坐标。主入口指针失效时回退到第一条门洞，不保留悬空错误。
+
+会议/培训空间在复核确认之外还需至少一条门洞才能从总览进入排版；前端 `layoutEntryBlocker`、服务端 `OfficeService` 进入转换及向导创建共用该口径。协作和主管办公空间仅显示建议。门窗和会议语义参与服务端复核快照；候选空间指纹另含通道、布置区等布局输入，但剔除 `targetSeats/objective/mixed/fixedQuantity` 等规划派生字段，避免生成结果自我失效。`office.space-review.door-gate.enabled=false` 可关闭服务端门禁，前端对应 `NUXT_PUBLIC_DOOR_GATE_ENABLED=false`。
+
+`MeetingMorphologyPlanner` 为当前四类实际用途提供形态定位：圆桌/正式会议使用 BOARDROOM，视频会议使用 VIDEO，高桌讨论使用 HIGH_TABLE；形态与用途映射在 V1.3 `layout-templates.json` 的 `morphology` 节，不把版本号伪装成已发布的规则升级。屏幕墙决定朝向，视频主桌用真实旋转四角保持讲台/屏幕距离，通道带切分可用区间并优先选择更宽区段；凹形房间使用面积质心和有限贴边兜底。`office.meeting-wizard.morphology.enabled=false` 可回退旧锚点实现。课桌、U 形、剧院和分组岛屿尚未有对应问答及角色规则，不属于本次已交付用途。
+
+`MeetingLayoutScoring` 对全部合法候选计算 fulfillment/circulation/clearance/facing/balance/continuity 六维评分；入口不可达和椅后压占会额外压分，BFS 使用有上限的采样网格。规则初值在 `v1.4/layout-design-rules.json`，不是建筑规范。最终候选先保留形态/朝向差异，再按总分稳定排序，评分明细随既有 `metricsJson` 透传，无数据库迁移；缺少新评分的旧草稿会重建。实现与验证边界见 [WIZARD-002](tasks/WIZARD-002-meeting-layout-phase2a.md)。

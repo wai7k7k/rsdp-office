@@ -18,6 +18,7 @@ public final class OfficeSpaceReviewSupport {
     private static final String[] SNAPSHOT_FIELDS = {
         "id", "zoneType", "reviewUnit", "mmPerSourceUnit",
         "actualWidthMm", "actualDepthMm", "polygon", "x", "y", "w", "h", "obstacles",
+        "meetingSemantics",
     };
 
     private OfficeSpaceReviewSupport() {}

@@ -7,14 +7,15 @@ import { reviewScene, reviewSceneBounds, geometryForZone, zoneMeasurements, ring
 import { fitCameraToBoundsBySystem, toScreen } from '~/utils/spatial/camera'
 import type { CameraTransform } from '~/utils/spatial/camera'
 import type { FloorPlanDrawingBounds } from '~/types/floorPlan'
-import type { ZoneObject } from '~/types/office'
+import type { ZoneObject, MeetingRoomSemantics } from '~/types/office'
 import { transformContour } from '~/utils/spatial/contourTransform'
 import type { ContourOperation, ContourPoint } from '~/utils/spatial/contourTransform'
 import { polygonBounds, polygonCentroid, rotateRing, sketchShapePolygon } from '~/utils/spatial/geometry'
 import { ZONE_TYPES } from '~/utils/sample'
 import type { SketchShapeKind } from '~/utils/spatial/geometry'
-import { doorClearanceObstacle, moveObstacle, obstacleLabel, rectangleObstacle, reshapeObstacle, snapObstacleToZone } from '~/utils/spatial/obstacles'
+import { doorClearanceObstacle, moveObstacle, obstacleLabel, rectangleObstacle, reshapeObstacle, snapObstacleToZone, doorGateAdvisory, doorGateBlocker, doorOnWall } from '~/utils/spatial/obstacles'
 import type { SpatialObstacle, SpatialObstacleKind } from '~/types/spatial'
+import { meetingRoomSemantics } from '~/utils/spatial/semantics'
 
 const store = useOfficeStore(), router = useRouter(), route = useRoute()
 const workspace = useWorkspaceStore()
@@ -162,7 +163,8 @@ function withCalibrationHint(blocker: string | null) {
 }
 /** 生成空间模板只要求几何可排版；复核确认门禁只约束进入家具排版。 */
 const templateBlocker = computed(() => interactionBlocker.value || withCalibrationHint(store.layoutBlocker))
-const advanceBlocker = computed(() => interactionBlocker.value || withCalibrationHint(store.layoutEntryBlocker))
+const advanceZone = computed(() => selected.value || zones.value[0])
+const advanceBlocker = computed(() => interactionBlocker.value || withCalibrationHint(store.designZoneEntryBlocker(advanceZone.value?.id ?? null)))
 const displayedZones = computed(() => showAllSpaces.value ? zones.value : zones.value.slice(0, 6))
 /**
  * 统一复核状态：几何/比例问题为「需修正」；其余按服务端复核确认凭据显示
@@ -175,7 +177,46 @@ function status(zone: ZoneObject) {
 }
 /** 重叠/继承修正/识别来源等提示性信息；不拦截确认，确认后仍保留供对照。 */
 function reviewHint(zone: ZoneObject) {
-  return zoneReviewMessage(zone, zones.value)
+  return [zoneReviewMessage(zone, zones.value), doorGateBlocker(zone) || doorGateAdvisory(zone)].filter(Boolean).join('；')
+}
+function doorWindowSummary(zone: ZoneObject) {
+  const doors = zone.obstacles?.filter(item => item.kind === 'DOOR_CLEARANCE').length || 0
+  const windows = zone.obstacles?.filter(item => item.kind === 'WINDOW').length || 0
+  return doors || windows ? `${doors} 门 ${windows} 窗` : '未标门窗'
+}
+const selectedDoorWindows = computed(() => selected.value?.obstacles?.filter(item => item.kind === 'DOOR_CLEARANCE' || item.kind === 'WINDOW') || [])
+const selectedDoors = computed(() => selected.value?.obstacles?.filter(item => item.kind === 'DOOR_CLEARANCE') || [])
+const screenWallOptions = computed(() => (selected.value?.polygon || []).map((point, index) => {
+  const next = selected.value!.polygon![(index + 1) % selected.value!.polygon!.length]
+  return { key: `${index}-${index + 1 === selected.value!.polygon!.length ? 0 : index + 1}`, label: `墙 ${index + 1}（${Math.round(Math.hypot(next[0] - point[0], next[1] - point[1]))}mm）`, vertexA: index, vertexB: index + 1 === selected.value!.polygon!.length ? 0 : index + 1 }
+}))
+function updateMeetingSemantics(patch: Partial<MeetingRoomSemantics>) {
+  if (!selected.value) return
+  store.updateObject(selected.value.id, { meetingSemantics: { ...selected.value.meetingSemantics, ...patch } } as Partial<ZoneObject>)
+}
+function onScreenWallChange(value: string) {
+  const wall = screenWallOptions.value.find(item => item.key === value)
+  updateMeetingSemantics({ screenWall: wall ? { vertexA: wall.vertexA, vertexB: wall.vertexB } : undefined })
+}
+function onPodiumGapChange(value: string) {
+  const gap = Number(value)
+  if (!Number.isFinite(gap) || gap < 0) { notify('讲台到首排距离必须是不小于 0 的毫米数'); return }
+  updateMeetingSemantics({ podiumGapMm: gap })
+}
+function applyDefaultPodium() {
+  if (!selected.value) return
+  const semantics = meetingRoomSemantics(selected.value)
+  const width = 1200, depth = 600
+  const normal = semantics.screenNormal || { x: 0, y: 1 }
+  const anchor = semantics.screenAnchor || polygonCentroid(geometryForZone(selected.value)) || { x: selected.value.x, y: selected.value.y }
+  const centerX = anchor.x + normal.x * depth / 2, centerY = anchor.y + normal.y * depth / 2
+  const rotation = Math.round(Math.atan2(-normal.x, normal.y) * 180 / Math.PI)
+  updateMeetingSemantics({ podium: { x: centerX - width / 2, y: centerY - depth / 2, w: width, h: depth, rotation } })
+}
+function reviewObstacle(id: string) {
+  tool.value = 'select'
+  selectObstacle(id)
+  if (!focusedZoneId.value) focusSelectedSpace()
 }
 function canConfirmReview(zone: ZoneObject) {
   return zone.reviewUnit === 'mm' && !zoneLayoutProblem(zone) && zone.reviewConfirmation?.status !== 'CONFIRMED'
@@ -394,7 +435,11 @@ function locateSpace(zoneId: string) {
 }
 function startObstacle(kind: SpatialObstacleKind) {
   if (!selected.value || !calibrated.value) return
-  if (!focusedZoneId.value) focusSelectedSpace()
+  if (focusedZoneId.value !== selected.value.id) {
+    focusedZoneId.value = selected.value.id
+    cameraTouched.value = false
+    nextTick(fit)
+  }
   selectedObstacleId.value = null
   obstacleDraft.value = null
   obstacleManipulation.value = null
@@ -420,6 +465,11 @@ function removeSelectedObstacle() {
   if (!selected.value || !selectedObstacleId.value) return
   if (store.removeZoneObstacle(selected.value.id, selectedObstacleId.value)) notify('已删除建筑约束，相关排版需重新核验；可撤销')
   selectedObstacleId.value = null
+}
+function removeDoorWindow(id: string) {
+  if (!selected.value) return
+  if (store.removeZoneObstacle(selected.value.id, id)) notify('已删除门窗标注，请重新复核；可撤销')
+  if (selectedObstacleId.value === id) selectedObstacleId.value = null
 }
 function resizeObstacle(key: 'width' | 'depth' | 'radius', value: number) {
   const obstacle = selectedObstacle.value, bounds = selectedObstacleBounds.value
@@ -725,7 +775,10 @@ function pointerUp() {
   }
   if (obstacleDraft.value) {
     const draft = obstacleDraft.value
-    const raw = rectangleObstacle(draft.spaceId, draft.kind, draft.start, draft.current)
+    const clicked = Math.hypot(draft.current.x - draft.start.x, draft.current.y - draft.start.y) * camera.value.zoom < 6
+    const zone = store.zones.find(item => item.id === draft.spaceId)
+    const defaultDoor = clicked && draft.kind === 'DOOR_CLEARANCE' && zone ? doorOnWall(zone, draft.start) : null
+    const raw = defaultDoor || rectangleObstacle(draft.spaceId, draft.kind, draft.start, draft.current)
     const snapped = raw ? withEdgeSnap(draft.spaceId, raw) : null
     const obstacle = snapped?.obstacle || null
     obstacleDraft.value = null
@@ -760,7 +813,7 @@ function pointerUp() {
 function advance() {
   if (tracing.value || sketching.value || obstacleDraft.value || obstacleManipulation.value) return
   if (!store.canEnterLayout || store.floorPlanLoading || store.floorPlanError) return
-  const zone = store.zones.find(item => item.id === selectedId.value) || store.zones[0]
+  const zone = advanceZone.value
   if (zone && store.enterDesign(zone.id)) router.push({ path: '/canvas', query: { ...route.query, mode: 'design', zoneId: zone.id, floorId: workspace.currentFloorId } })
 }
 onMounted(() => { window.addEventListener('keydown', traceKey); window.addEventListener('keyup', keyUp); window.addEventListener('blur', cancelInteraction) })
@@ -791,6 +844,12 @@ onBeforeUnmount(() => { if (messageTimer) clearTimeout(messageTimer); if (zoomHi
               <AppIcon name="pencil" size="3.5" />
               <span id="review-edit-label">编辑轮廓</span>
               <small id="review-edit-shortcut" class="review-tool-shortcut"><kbd>Esc</kbd> 取消</small>
+            </button>
+            <button :class="{ active: tool === 'obstacle-DOOR_CLEARANCE' }" :disabled="!selected || !calibrated" data-testid="review-tool-DOOR_CLEARANCE" title="选中已校准空间后，在墙边拖出门扇净空；Esc 取消" @click="startObstacle('DOOR_CLEARANCE')">
+              <AppIcon name="door" size="3.5" /> 标门
+            </button>
+            <button :class="{ active: tool === 'obstacle-WINDOW' }" :disabled="!selected || !calibrated" data-testid="review-tool-WINDOW" title="选中已校准空间后，沿墙拖出窗中心线；Esc 取消" @click="startObstacle('WINDOW')">
+              <AppIcon name="plus" size="3.5" /> 标窗
             </button>
             <button :class="{ active: tool === 'draw-space' }" :disabled="calibrating" aria-labelledby="review-sketch-label" aria-describedby="review-sketch-shortcut"
               title="逐点描出至少三点后按 Enter 保存，按 Esc 取消绘制" @click="startSketch">
@@ -849,6 +908,10 @@ onBeforeUnmount(() => { if (messageTimer) clearTimeout(messageTimer); if (zoomHi
           </template>
           <button @click="cancelSketch">取消</button>
         </div>
+        <div v-if="tool.startsWith('obstacle-')" class="contour-edit-bar" data-testid="obstacle-review-bar">
+          <span>{{ tool === 'obstacle-DOOR_CLEARANCE' ? '标门：点击墙边生成 900mm 向内开启门，或从铰链角拖绘；保存后可调整半径与开启方向。' : '标窗：沿同一墙段拖出窗中心线；窗只作标注，不扣面积。' }}</span>
+          <button data-testid="cancel-obstacle-review" @click="tool = 'select'; obstacleDraft = null">取消</button>
+        </div>
         <div v-if="tool === 'merge' || tool === 'subtract'" class="contour-edit-bar" data-testid="boolean-bar">
           <span v-if="!booleanPicks.length">{{ tool === 'merge' ? '合并空间：点击要保留的空间，另一个空间将并入它' : '剔除区域：点击被裁剪的空间' }}</span>
           <span v-else-if="tool === 'merge'">保留「{{ booleanZoneName(booleanPicks[0]) }}」，再点击要并入的空间，Esc 取消</span>
@@ -879,7 +942,7 @@ onBeforeUnmount(() => { if (messageTimer) clearTimeout(messageTimer); if (zoomHi
             </div>
           </div>
           <span v-if="isExample" class="example-label">界面示例 · 演示几何</span>
-          <SpatialCanvas :scene="sceneForView" :camera="camera" :selected-space-id="selectedId" :selected-obstacle-id="selectedObstacleId" :obstacle-draft="draftObstacleGeometry" :obstacle-draft-kind="obstacleDraft?.kind" :tool="tool" :obstacle-editing="false" :interaction-active="!!drag || !!obstacleManipulation"
+          <SpatialCanvas :scene="sceneForView" :camera="camera" :selected-space-id="selectedId" :selected-obstacle-id="selectedObstacleId" :obstacle-draft="draftObstacleGeometry" :obstacle-draft-kind="obstacleDraft?.kind" :tool="tool" :obstacle-editing="tool === 'select'" :interaction-active="!!drag || !!obstacleManipulation"
             :pointer-in-source-coordinates="calibrating || !!tracing || !!sketching" :calibration-points="calibrationPoints" :trace-points="tracing?.points || sketchPreview"
             :fallback-image-url="imageUrl" :show-underlay="showUnderlay || comparingOriginal" :show-outline="showOutline && !comparingOriginal"
             :show-dimensions="showDimensions" :underlay-opacity="underlayOpacity" :original-geometries="comparingOriginal ? [] : originalGeometries"
@@ -941,7 +1004,7 @@ onBeforeUnmount(() => { if (messageTimer) clearTimeout(messageTimer); if (zoomHi
             </form>
             <div v-else class="review-room-card" :class="{ selected: zone.id === selectedId }" role="button" tabindex="0" :aria-pressed="zone.id === selectedId" :aria-label="'选择空间 ' + zone.name" @click="selectSpace(zone.id)" @keydown.enter.prevent="selectSpace(zone.id)" @keydown.space.prevent="selectSpace(zone.id)">
               <div><strong class="review-room-name" :title="'点击改名：' + zone.name" @click.stop="startRoomRename(zone)">{{ zone.name }}</strong><span class="review-badge" :class="status(zone) === '可用' ? 'verified' : 'pending'" :data-review-confirm="zone.reviewConfirmation?.status || null">{{ status(zone) }}</span></div>
-              <div><small class="review-room-use">{{ zoneTypeLabel(zone.zoneType) }}</small><small class="review-room-dims" :title="dimensions(zone)">{{ dimensions(zone) }}</small><small class="review-room-area">{{ zoneMeasurements(zone).area?.toFixed(1) ?? '—' }} m²</small></div>
+              <div><small class="review-room-use">{{ zoneTypeLabel(zone.zoneType) }}</small><small class="review-room-dims" :title="dimensions(zone)">{{ dimensions(zone) }}</small><small class="review-room-area">{{ zoneMeasurements(zone).area?.toFixed(1) ?? '—' }} m²</small><small :data-testid="'door-window-' + zone.id">{{ doorWindowSummary(zone) }}</small></div>
               <small v-if="reviewHint(zone)" class="review-room-hint" :title="reviewHint(zone) || undefined">{{ reviewHint(zone) }}</small>
               <button v-if="canConfirmReview(zone)" class="review-confirm-button" type="button" :disabled="confirmingReviewId === zone.id" :aria-label="(zone.reviewConfirmation?.status === 'STALE' ? '重新确认复核 ' : '确认复核 ') + zone.name" :data-tip="confirmingReviewId === zone.id ? '确认中…' : '确认该空间轮廓、尺寸与比例已人工核对'" :data-testid="'confirm-review-' + zone.id" @click.stop="confirmReview(zone)"><AppIcon name="check" size="3" /></button>
               <button class="review-room-delete" type="button" :disabled="!!tracing || calibrating" :aria-label="'删除空间 ' + zone.name" data-tip="删除空间" @click.stop="deleteSpace(zone.id)"><AppIcon name="close" size="3" /></button>
@@ -953,6 +1016,32 @@ onBeforeUnmount(() => { if (messageTimer) clearTimeout(messageTimer); if (zoomHi
             <button class="review-example-button" type="button" data-testid="sketch-start" @click="startSketch">手动画新空间</button>
           </template>
         </div>
+        <section v-if="selected" class="mx-3 mb-3 border border-line bg-white p-2 text-xs" data-testid="door-window-review">
+          <div class="mb-1 flex items-center justify-between"><strong>门窗复核 · {{ selected.name }}</strong><span>{{ selectedDoorWindows.length }} 项</span></div>
+          <p v-if="!selectedDoorWindows.length" class="text-muted">尚未标注；会议/培训空间至少需要一处门洞。</p>
+          <div v-for="item in selectedDoorWindows" :key="item.obstacleId" class="flex items-center gap-1 border-t border-line py-1" :data-door-window-id="item.obstacleId">
+            <button class="flex-1 text-left" :data-testid="'locate-' + item.obstacleId" @click="reviewObstacle(item.obstacleId)">{{ obstacleLabel(item.kind) }}<span v-if="selectedObstacleId === item.obstacleId"> · 已选中</span></button>
+            <button v-if="item.kind === 'DOOR_CLEARANCE'" class="px-1" title="切换门扇开启象限" @click="reviewObstacle(item.obstacleId); rotateSelectedDoor()">翻转方向</button>
+            <button class="px-1 text-red-700" :aria-label="'删除' + obstacleLabel(item.kind)" @click="removeDoorWindow(item.obstacleId)">删除</button>
+          </div>
+          <details v-if="selected.zoneType === 'MEETING_ROOM' || selected.zoneType === 'TRAINING_ROOM'" class="mt-2 border-t border-line pt-2" data-testid="meeting-semantics">
+            <summary>会议朝向与讲台</summary>
+            <label class="mt-2 block">屏幕墙
+              <select class="mt-1 w-full" aria-label="屏幕墙" :value="selected.meetingSemantics?.screenWall ? selected.meetingSemantics.screenWall.vertexA + '-' + selected.meetingSemantics.screenWall.vertexB : ''" @change="onScreenWallChange(($event.target as HTMLSelectElement).value)">
+                <option value="">未指定</option><option v-for="wall in screenWallOptions" :key="wall.key" :value="wall.key">{{ wall.label }}</option>
+              </select>
+            </label>
+            <label class="mt-2 block">主入口
+              <select class="mt-1 w-full" aria-label="主入口" :value="selected.meetingSemantics?.mainEntranceObstacleId || selectedDoors[0]?.obstacleId || ''" @change="updateMeetingSemantics({ mainEntranceObstacleId: ($event.target as HTMLSelectElement).value || undefined })">
+                <option value="">第一处门洞</option><option v-for="door in selectedDoors" :key="door.obstacleId" :value="door.obstacleId">{{ door.obstacleId }}</option>
+              </select>
+            </label>
+            <label class="mt-2 block">讲台到首排（mm）
+              <input class="mt-1 w-full" aria-label="讲台到首排距离" type="number" min="0" step="100" :value="selected.meetingSemantics?.podiumGapMm ?? 1200" @change="onPodiumGapChange(($event.target as HTMLInputElement).value)">
+            </label>
+            <div class="mt-2 flex gap-2"><button type="button" data-testid="apply-default-podium" @click="applyDefaultPodium">{{ selected.meetingSemantics?.podium ? '重置讲台区' : '设置讲台区' }}</button><button v-if="selected.meetingSemantics?.podium" type="button" @click="updateMeetingSemantics({ podium: undefined })">移除讲台</button></div>
+          </details>
+        </section>
         <div class="review-room-actions">
           <button class="template-workbench-button" :aria-disabled="!!templateBlocker" :title="templateBlocker || undefined" data-testid="template-workbench" @click="onTemplateWorkbench">{{ store.spaceTemplate ? '查看空间模板' : '生成空间模板' }}</button>
           <button v-if="pendingCount" class="review-all-button" type="button" :disabled="confirmingAll" title="由服务端对全部空间逐签复核确认；无法确认的空间会列出原因" data-testid="confirm-all-review" @click="confirmAllReviews">{{ confirmingAll ? '复核确认中…' : '一键复核（' + pendingCount + '）' }}</button>

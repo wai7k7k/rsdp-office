@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.rsdp.officeproduct.importer.common.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
@@ -28,7 +29,12 @@ public class MeetingWizardLayoutPlanner implements InitializingBean {
     private static final double[] ANCHORS = {0.5, 0.25, 0.75, 0.375, 0.625, 0.125, 0.875};
 
     private final ObjectMapper json;
+    private final MeetingMorphologyPlanner morphology = new MeetingMorphologyPlanner();
     private JsonNode config;
+    private MeetingLayoutScoring scoring;
+
+    @Value("${office.meeting-wizard.morphology.enabled:true}")
+    private boolean morphologyEnabled = true;
 
     @Override
     public void afterPropertiesSet() throws IOException {
@@ -38,17 +44,18 @@ public class MeetingWizardLayoutPlanner implements InitializingBean {
         if (!MeetingWizardRuleService.CURRENT_VERSION.equals(config.path("version").asText())) {
             throw new IllegalStateException("Meeting wizard layout template version does not match");
         }
+        scoring = new MeetingLayoutScoring(json);
     }
 
-    public record Plan(ArrayNode objects, String layoutFingerprint, Placement placement) {}
+    public record Plan(ArrayNode objects, String layoutFingerprint, Placement placement, MeetingLayoutScoring.Result score) {}
     public record Placement(String key, String label, String description) {}
     private record Role(String code, int demand, int reuse, boolean purchaseIncluded) {}
-    private record Template(String id, String name, String kind, String category,
+    record Template(String id, String name, String kind, String category,
                             double width, double depth, String sizeSource) {}
     private record TableChoice(Template template, String pattern) {}
-    private record Piece(String roleCode, Template template, double width, double depth,
+    record Piece(String roleCode, Template template, double width, double depth,
                          double centerX, double centerY, double rotation, int index) {}
-    private record Bounds(double minX, double minY, double maxX, double maxY) {
+    record Bounds(double minX, double minY, double maxX, double maxY) {
         double centerX() { return (minX + maxX) / 2; }
         double centerY() { return (minY + maxY) / 2; }
     }
@@ -89,44 +96,65 @@ public class MeetingWizardLayoutPlanner implements InitializingBean {
         preferences.remove("fixedQuantity");
 
         String lastProblem = "";
-        Map<String, Plan> orientations = new LinkedHashMap<>();
         Map<String, Plan> alternatives = new LinkedHashMap<>();
         Set<String> seen = new java.util.HashSet<>();
         Set<String> visualSeen = new java.util.HashSet<>();
-        for (int rotation : new int[] {0, 90, 180, 270}) {
+        MeetingRoomSemantics semantics = morphologyEnabled ? MeetingRoomSemantics.parse(zone) : null;
+        List<Integer> rotations = morphologyEnabled
+            ? morphology.rotations(usage, table.template().kind(), semantics)
+            : List.of(0, 90, 180, 270);
+        for (int rotation : rotations) {
             List<Piece> rotated = pieces.stream().map(piece -> rotate(piece, rotation)).toList();
             Bounds layout = bounds(rotated);
             Bounds room = roomBounds(zone.path("polygon"));
-            for (double xRatio : ANCHORS) for (double yRatio : ANCHORS) {
-                double dx = room.minX() + (room.maxX() - room.minX()) * xRatio - layout.centerX();
-                double dy = room.minY() + (room.maxY() - room.minY()) * yRatio - layout.centerY();
+            List<MeetingMorphologyPlanner.Variant> variants = morphologyEnabled
+                ? morphology.variants(usage, layout, room, semantics, config, rotated)
+                : legacyVariants(layout, room);
+            for (MeetingMorphologyPlanner.Variant variant : variants) {
+                double dx = variant.dx();
+                double dy = variant.dy();
                 ArrayNode candidate = objects.deepCopy();
                 for (Piece piece : rotated) candidate.add(furniture(wizardId, zone.path("id").asText(), requirements, roles,
                     piece, dx, dy));
                 try {
                     OfficeLayoutValidationPolicy.requireConfirmedValid(candidate);
-                    Placement placement = placement(xRatio, yRatio);
-                    Plan plan = new Plan(candidate, layoutFingerprint(candidate, wizardId), placement);
+                    Plan plan = new Plan(candidate, layoutFingerprint(candidate, wizardId), variant.placement(), scoring.score(candidate, zone, requirements));
                     if (!seen.add(plan.layoutFingerprint())) continue;
                     // Formal fingerprints track exact drafts; visual fingerprints only suppress symmetric duplicates.
                     if (!visualSeen.add(visualFingerprint(candidate, wizardId))) continue;
                     String orientationKey = "round-table".equals(table.template().kind()) ? "ROUND" : Integer.toString(rotation % 180);
-                    // One representative per orientation and placement region; nearby anchors cannot fill all three cards.
-                    orientations.putIfAbsent(orientationKey, plan);
-                    alternatives.putIfAbsent(orientationKey + ":" + placement.key(), plan);
-                    if (limit <= 1) return List.of(plan);
+                    String candidateKey = plan.placement().key() + ":" + orientationKey;
+                    alternatives.putIfAbsent(candidateKey + ":" + plan.layoutFingerprint(), plan);
                 } catch (BusinessException invalid) {
                     lastProblem = invalid.getMessage();
                 }
             }
         }
-        List<Plan> ordered = new ArrayList<>(orientations.values());
-        for (Plan plan : alternatives.values()) {
-            if (!orientations.containsValue(plan)) ordered.add(plan);
+        List<Plan> ranked = new ArrayList<>(alternatives.values());
+        ranked.sort(Comparator.comparingInt((Plan plan) -> plan.score().total()).reversed()
+            .thenComparing(Plan::layoutFingerprint));
+        List<Plan> ordered = new ArrayList<>();
+        Set<String> families = new java.util.HashSet<>();
+        for (Plan plan : ranked) if (families.add(diversityKey(plan))) ordered.add(plan);
+        for (Plan plan : ranked) if (!ordered.contains(plan)) ordered.add(plan);
+        if (!ordered.isEmpty()) {
+            List<Plan> selected = new ArrayList<>(ordered.subList(0, Math.min(Math.max(1, limit), ordered.size())));
+            selected.sort(Comparator.comparingInt((Plan plan) -> plan.score().total()).reversed()
+                .thenComparing(Plan::layoutFingerprint));
+            return List.copyOf(selected);
         }
-        if (!ordered.isEmpty()) return List.copyOf(ordered.subList(0, Math.min(Math.max(1, limit), ordered.size())));
         throw new BusinessException("当前空间放不下所需人数与家具预留，未减少席位或压缩通道；请调整需求、建筑约束或布置区后再试"
             + (lastProblem.isBlank() ? "" : "。最后校验：" + lastProblem));
+    }
+
+    private String diversityKey(Plan plan) {
+        for (JsonNode item : plan.objects()) {
+            if (!"primary".equals(item.path("layoutRole").asText())) continue;
+            String kind = item.path("moduleSnapshot").path("kind").asText();
+            int rotation = "round-table".equals(kind) ? 0 : ((int) Math.rint(item.path("rotation").asDouble()) % 180 + 180) % 180;
+            return plan.placement().key() + ":" + rotation;
+        }
+        return plan.placement().key();
     }
 
     /** Product binding is intentionally excluded: selecting a SKU must not invalidate the physical layout. */
@@ -184,6 +212,16 @@ public class MeetingWizardLayoutPlanner implements InitializingBean {
         boolean directedTable = "table-meeting-video-compact".equals(templateId) || "table-meeting-video-arc".equals(templateId);
         if ("table".equals(kind) && !directedTable) return rotation % 180;
         return rotation;
+    }
+
+    private List<MeetingMorphologyPlanner.Variant> legacyVariants(Bounds layout, Bounds room) {
+        List<MeetingMorphologyPlanner.Variant> result = new ArrayList<>();
+        for (double xRatio : ANCHORS) for (double yRatio : ANCHORS) {
+            double dx = room.minX() + (room.maxX() - room.minX()) * xRatio - layout.centerX();
+            double dy = room.minY() + (room.maxY() - room.minY()) * yRatio - layout.centerY();
+            result.add(new MeetingMorphologyPlanner.Variant(dx, dy, placement(xRatio, yRatio)));
+        }
+        return result;
     }
 
     private Placement placement(double xRatio, double yRatio) {

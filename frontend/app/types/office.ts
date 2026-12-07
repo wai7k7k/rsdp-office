@@ -25,6 +25,13 @@ export interface SpaceReviewConfirmation {
   confirmedAt?: string
 }
 
+export interface MeetingRoomSemantics {
+  screenWall?: { vertexA: number; vertexB: number }
+  podium?: { x: number; y: number; w: number; h: number; rotation: number }
+  podiumGapMm?: number
+  mainEntranceObstacleId?: string
+}
+
 export interface ZoneObject {
   id: string
   kind: 'zone'
@@ -71,6 +78,8 @@ export interface ZoneObject {
   mmPerSourceUnit?: number
   evidenceKind?: 'DEMO' | 'REAL_SERVICE' | 'MANUAL' | 'ESTIMATED'
   obstacles?: import('./spatial').SpatialObstacle[]
+  /** 会议空间语义；坐标沿用房间毫米轮廓，旧数据缺省为空。 */
+  meetingSemantics?: MeetingRoomSemantics
   /** 正向家具布置区（GEOM-016）；缺省=无布置区，维持全房间可排布。 */
   layoutRegions?: import('./spatial').LayoutRegion[]
   /** 设施/点位标注（GEOM-018）；提示用途，不参与硬校验与净面积。 */

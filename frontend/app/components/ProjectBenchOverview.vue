@@ -102,7 +102,7 @@ watch([() => props.floorId, previewZoneId, retryPreviews], async ([floorId, zone
 function roomRoute(zoneId: string) {
   return {
     path: '/canvas',
-    query: { floorId: props.floorId, zoneId, ...(!store.layoutEntryBlocker ? { mode: 'design', view: 'products' } : {}) },
+    query: { floorId: props.floorId, zoneId, ...(!store.designZoneEntryBlocker(zoneId) ? { mode: 'design', view: 'products' } : {}) },
   }
 }
 </script>

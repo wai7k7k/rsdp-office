@@ -28,6 +28,17 @@ class MeetingWizardSpaceSupportTest {
         assertEquals("LARGE", MeetingWizardSpaceSupport.areaBand(BigDecimal.valueOf(45)));
     }
 
+    @Test void semanticsAndChannelsChangeLayoutFingerprint() {
+        ObjectNode zone = zone();
+        String original = MeetingWizardSpaceSupport.fingerprint(json, zone);
+        zone.putObject("meetingSemantics").putObject("screenWall").put("vertexA", 0).put("vertexB", 1);
+        assertNotEquals(original, MeetingWizardSpaceSupport.fingerprint(json, zone));
+        String withSemantics = MeetingWizardSpaceSupport.fingerprint(json, zone);
+        zone.putObject("layoutPreferences").putArray("channels").addObject()
+            .put("orientation", "vertical").put("offsetMm", 1500).put("widthMm", 900);
+        assertNotEquals(withSemantics, MeetingWizardSpaceSupport.fingerprint(json, zone));
+    }
+
     private ObjectNode zone() {
         ObjectNode zone = json.createObjectNode();
         zone.put("id", "ZONE-1");

@@ -1,0 +1,10 @@
+{
+  "version": "V1.4-draft",
+  "source": "策略初值，待规则库调研与人工评审标定；非建筑规范",
+  "aisle": { "mainMinMm": 1200, "secondaryMinMm": 800, "walkMinMm": 600 },
+  "chair": { "rearClearanceMinMm": 600, "rearPassageMm": 500, "rowGapMinMm": 450 },
+  "podium": { "toFirstRowMinMm": 1200 },
+  "perCapita": { "tableEdgeMm": 600, "areaM2Comfort": 1.5 },
+  "weights": { "fulfillment": 30, "circulation": 20, "clearance": 15, "facing": 15, "balance": 10, "continuity": 10 },
+  "scoring": { "gridMm": 200, "severePenalty": 10 }
+}

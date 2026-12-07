@@ -4,6 +4,20 @@ import type { SpatialObstacle, SpatialObstacleKind } from '~/types/spatial'
 import { createUuid } from '~/utils/uuid'
 import { polygonBounds } from './geometry'
 
+export const DEFAULT_DOOR_WIDTH_MM = 900
+
+export function doorGateBlocker(zone: Pick<ZoneObject, 'name' | 'zoneType' | 'obstacles'>) {
+  if (!['MEETING_ROOM', 'TRAINING_ROOM'].includes(zone.zoneType)) return null
+  if (zone.obstacles?.some(obstacle => obstacle.kind === 'DOOR_CLEARANCE')) return null
+  return `「${zone.name}」尚未标注门洞，请先使用「标门」工具标注（影响自动布局的朝向与动线）`
+}
+
+export function doorGateAdvisory(zone: Pick<ZoneObject, 'name' | 'zoneType' | 'obstacles'>) {
+  if (!['COLLABORATION', 'EXECUTIVE_OFFICE'].includes(zone.zoneType)) return null
+  if (zone.obstacles?.some(obstacle => obstacle.kind === 'DOOR_CLEARANCE')) return null
+  return `「${zone.name}」建议标注门洞，以便核验入口动线；可继续排版`
+}
+
 export function obstacleLabel(kind: SpatialObstacleKind) {
   return ({ COLUMN: '柱', SHAFT: '井道', NO_PLACEMENT: '禁放区', DOOR_CLEARANCE: '门洞净空', WINDOW: '窗', OTHER: '固定障碍' } as const)[kind]
 }
@@ -40,6 +54,31 @@ function nearestWindowWall(zone: ZoneObject, point: { x: number; y: number }, mi
     const t = Math.max(0, Math.min(edge.length, (point.x - edge.a[0]) * edge.ux + (point.y - edge.a[1]) * edge.uy))
     return { ...edge, distance: Math.hypot(point.x - edge.a[0] - edge.ux * t, point.y - edge.a[1] - edge.uy * t) }
   }).sort((a, b) => a.distance - b.distance)[0]
+}
+
+export function doorOnWall(zone: ZoneObject, point: { x: number; y: number }, widthMm = DEFAULT_DOOR_WIDTH_MM, obstacleId = createUuid()) {
+  if (!Number.isFinite(widthMm) || widthMm < 1) return null
+  const wall = nearestWindowWall(zone, point, widthMm)
+  if (!wall) return null
+  const ring = zone.reviewUnit === 'mm' ? zone.polygon?.map(([x, y]) => [x, -y]) : zone.polygon
+  if (!ring?.length) return null
+  let signedArea = 0
+  ring.forEach((a, index) => {
+    const b = ring[(index + 1) % ring.length]
+    signedArea += a[0] * b[1] - b[0] * a[1]
+  })
+  const direction = signedArea >= 0 ? 1 : -1
+  const inward = { x: -wall.uy * direction, y: wall.ux * direction }
+  const offset = Math.max(widthMm / 2, Math.min(wall.length - widthMm / 2,
+    (point.x - wall.a[0]) * wall.ux + (point.y - wall.a[1]) * wall.uy))
+  const center = { x: wall.a[0] + offset * wall.ux, y: wall.a[1] + offset * wall.uy }
+  const hinge = Math.abs(wall.ux) >= Math.abs(wall.uy)
+    ? { x: center.x - Math.sign(wall.ux) * widthMm / 2, y: center.y }
+    : { x: center.x, y: center.y - Math.sign(wall.uy) * widthMm / 2 }
+  const end = Math.abs(wall.ux) >= Math.abs(wall.uy)
+    ? { x: hinge.x + Math.sign(wall.ux) * widthMm, y: hinge.y + Math.sign(inward.y) * widthMm }
+    : { x: hinge.x + Math.sign(inward.x) * widthMm, y: hinge.y + Math.sign(wall.uy) * widthMm }
+  return doorClearanceObstacle(zone.id, hinge, end, obstacleId)
 }
 
 /** 绘制起点选墙，终点投影到同一有限墙段；水平、竖直和斜墙使用同一投影。 */

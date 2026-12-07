@@ -288,10 +288,11 @@ try {
       wizard.existingFurniturePolicy = payload.existingFurniturePolicy
       wizard.status = 'DRAFT'; wizard.selectedLayoutId = null
       const zone = canvasObjects.find(item => item.kind === 'zone' && item.id === 'MEETING-ROOM')
-      wizard.layoutCandidates = [{ layoutId: 'ML-A', name: '方案 A · 横向居中', layoutFingerprint: 'LAYOUT-A', zone, objects: wizard.generatedObjects,
+      wizard.layoutCandidates = [{ layoutId: 'ML-A', name: '方案 A · 横向 · 董事会议 · 87 分', layoutFingerprint: 'LAYOUT-A', zone, objects: wizard.generatedObjects,
         metrics: { furnitureCount: 7, seatCount: 6, observerSeatCount: 0, reuseCount: 2, purchaseCount: 5,
           mainTableName: '矩形会议桌', mainTableWidthMm: 2100, mainTableDepthMm: 800, productAvailability: 'AVAILABLE',
-          layoutDescription: '桌椅位于房间中心区域，四周预留相对均衡',
+          layoutDescription: '桌椅位于房间中心区域，四周预留相对均衡', morphologyKey: 'BOARDROOM', morphologyLabel: '董事会议', score: 87,
+          scoreReasons: ['满足 6/6 个主要席位需求', '主入口至全部座位均有采样通路'], scorePenalties: ['组合偏离房间中心，周边留白不均'], scoreDimensions: { fulfillment: 30, circulation: 20 },
           features: ['6 个席位', '复用 2 件', '空间、通道与重叠校验通过'], roles: wizard.review.roles } }]
       wizard.revision++
       return route.fulfill({ json: { code: 200, data: layoutResult() } })
@@ -347,6 +348,11 @@ try {
   await page.goto(baseUrl + '/canvas?analysisId=MEETING-WIZARD', { waitUntil: 'networkidle' })
   await page.locator('.review-rooms').getByRole('button', { name: '选择空间 小型会议室', exact: true }).waitFor()
   await confirmAllReviews(page)
+  await page.getByTestId('review-tool-DOOR_CLEARANCE').click()
+  await page.waitForTimeout(250)
+  const meetingPath = await page.locator('[data-space-id="MEETING-ROOM"] path').first().boundingBox()
+  await page.mouse.click(meetingPath.x + meetingPath.width / 2, meetingPath.y + 1)
+  await page.getByTestId('door-window-review').getByText('1 项', { exact: true }).waitFor()
   await page.getByRole('button', { name: '进入家具排版 →', exact: true }).click()
   const entry = page.getByTestId('meeting-wizard-entry')
   await entry.waitFor()
@@ -478,6 +484,9 @@ try {
   assert.equal(await page.locator('[data-id^="MWF-"]').count(), 0)
   assert.equal(await page.getByTestId('wizard-layout-card').count(), 1)
   assert.equal(await page.getByTestId('wizard-layout-card').first().getByText('桌椅位于房间中心区域，四周预留相对均衡', { exact: true }).count(), 1)
+  assert.equal(await page.getByTestId('wizard-layout-score').getByText('87 分', { exact: true }).count(), 1)
+  assert.equal(await page.getByTestId('wizard-layout-card').first().getByText('主入口至全部座位均有采样通路', { exact: true }).count(), 1)
+  assert.equal(await page.getByTestId('wizard-layout-card').first().getByText('失分：组合偏离房间中心，周边留白不均', { exact: true }).count(), 1)
   await page.screenshot({ path: screenshotDir + '/06-layout-cards.png', fullPage: true })
   const regenerated = page.waitForResponse(response => response.url().endsWith('/meeting-wizard/layout/candidates') && response.request().method() === 'POST')
   await page.getByTestId('wizard-regenerate-layout').click()

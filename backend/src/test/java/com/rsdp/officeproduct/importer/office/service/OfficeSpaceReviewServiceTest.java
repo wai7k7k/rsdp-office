@@ -13,6 +13,7 @@ import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardMapper;
 import com.rsdp.officeproduct.importer.service.RsdpCatalogGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -67,6 +68,15 @@ class OfficeSpaceReviewServiceTest {
             {"id":"%s","kind":"zone","x":%f,"y":%f,"w":4000,"h":3000,"name":"会议室","zoneType":"MEETING_ROOM",
              "reviewUnit":"mm","polygon":[[%f,%f],[%f,%f],[%f,%f],[%f,%f]]}
             """.formatted(id, origin, origin, origin, origin, origin + 4000, origin, origin + 4000, origin + 3000, origin, origin + 3000);
+    }
+
+    private String zoneWithDoor(String id, double origin) {
+        String door = """
+            ,"obstacles":[{"obstacleId":"DOOR-%s","kind":"DOOR_CLEARANCE","spaceId":"%s","excludesFloorArea":false,
+              "geometry":{"type":"POLYGON","coordinateSystem":"WORLD_MM","outer":[[%f,%f],[%f,%f],[%f,%f],[%f,%f]]}}]}
+            """.formatted(id, id, origin, origin, origin + 900, origin, origin + 900, origin + 900, origin, origin + 900);
+        String room = zone(id, origin);
+        return room.substring(0, room.lastIndexOf('}')) + door;
     }
 
     private void seedCanvas(String objectsJson, int revision) {
@@ -196,13 +206,13 @@ class OfficeSpaceReviewServiceTest {
     }
 
     @Test void enteringDesignRequiresAllSpacesReviewConfirmed() throws Exception {
-        seedCanvas("[" + zone("Z1", 0) + "," + zone("Z2", 10000) + "]", 3);
+        seedCanvas("[" + zoneWithDoor("Z1", 0) + "," + zoneWithDoor("Z2", 10000) + "]", 3);
         var enter = new SaveCanvasRequest();
         enter.setProjectId("F1");
         enter.setMode("design");
         enter.setDesignZoneId("Z1");
         enter.setRevision(4);
-        enter.setObjects(List.of(json.readTree(zone("Z1", 0)), json.readTree(zone("Z2", 10000))));
+        enter.setObjects(List.of(json.readTree(zoneWithDoor("Z1", 0)), json.readTree(zoneWithDoor("Z2", 10000))));
         assertEquals("还有 2 个空间未完成复核确认，请逐个确认或使用「一键复核」后再进入家具排版",
             assertThrows(BusinessException.class, () -> officeService.saveCanvas(enter)).getMessage());
 
@@ -212,7 +222,7 @@ class OfficeSpaceReviewServiceTest {
         assertEquals("design", saved.getMode());
     }
 
-    @Test void designContinuationSaveIsNotBlockedByStaleConfirmationButReloadDowngrades() throws Exception {
+    @Test void enteringDesignRequiresDoorAfterReviewConfirmation() throws Exception {
         seedCanvas("[" + zone("Z1", 0) + "]", 3);
         reviewService.confirmAll("F1", base(3));
         var enter = new SaveCanvasRequest();
@@ -221,6 +231,31 @@ class OfficeSpaceReviewServiceTest {
         enter.setDesignZoneId("Z1");
         enter.setRevision(4);
         enter.setObjects(List.of(json.readTree(zone("Z1", 0))));
+        assertTrue(assertThrows(BusinessException.class, () -> officeService.saveCanvas(enter)).getMessage().contains("尚未标注门洞"));
+    }
+
+    @Test void doorGateCanBeDisabledWithoutDisablingReviewConfirmation() throws Exception {
+        ReflectionTestUtils.setField(officeService, "doorGateEnabled", false);
+        seedCanvas("[" + zone("Z1", 0) + "]", 3);
+        reviewService.confirmAll("F1", base(3));
+        var enter = new SaveCanvasRequest();
+        enter.setProjectId("F1");
+        enter.setMode("design");
+        enter.setDesignZoneId("Z1");
+        enter.setRevision(4);
+        enter.setObjects(List.of(json.readTree(zone("Z1", 0))));
+        assertEquals("design", officeService.saveCanvas(enter).getMode());
+    }
+
+    @Test void designContinuationSaveIsNotBlockedByStaleConfirmationButReloadDowngrades() throws Exception {
+        seedCanvas("[" + zoneWithDoor("Z1", 0) + "]", 3);
+        reviewService.confirmAll("F1", base(3));
+        var enter = new SaveCanvasRequest();
+        enter.setProjectId("F1");
+        enter.setMode("design");
+        enter.setDesignZoneId("Z1");
+        enter.setRevision(4);
+        enter.setObjects(List.of(json.readTree(zoneWithDoor("Z1", 0))));
         officeService.saveCanvas(enter);
 
         var continueDesign = new SaveCanvasRequest();
@@ -228,7 +263,7 @@ class OfficeSpaceReviewServiceTest {
         continueDesign.setMode("design");
         continueDesign.setDesignZoneId("Z1");
         continueDesign.setRevision(5);
-        continueDesign.setObjects(List.of(json.readTree(zone("Z1", 500))));
+        continueDesign.setObjects(List.of(json.readTree(zoneWithDoor("Z1", 500))));
         officeService.saveCanvas(continueDesign);
         OfficeCanvas stored = canvases.get(canvases.size() - 1);
         assertEquals("design", stored.getMode());
@@ -238,6 +273,21 @@ class OfficeSpaceReviewServiceTest {
         var reloaded = officeService.getCanvas("F1");
         assertEquals("overview", reloaded.getMode());
         assertNull(reloaded.getDesignZoneId());
+    }
+
+    @Test void semanticChangeInvalidatesReviewConfirmation() throws Exception {
+        seedCanvas("[" + zoneWithDoor("Z1", 0) + "]", 3);
+        reviewService.confirm("F1", "Z1", base(3));
+        var change = new SaveCanvasRequest();
+        change.setProjectId("F1");
+        change.setMode("overview");
+        change.setRevision(5);
+        var changed = (com.fasterxml.jackson.databind.node.ObjectNode) json.readTree(zoneWithDoor("Z1", 0));
+        changed.putObject("meetingSemantics").putObject("screenWall").put("vertexA", 0).put("vertexB", 1);
+        change.setObjects(List.of(changed));
+        officeService.saveCanvas(change);
+        JsonNode saved = json.readTree(canvases.get(2).getObjectsJson()).get(0);
+        assertEquals("STALE", saved.path("reviewConfirmation").path("status").asText());
     }
 
     @Test void saveCanvasStripsForgedConfirmation() throws Exception {

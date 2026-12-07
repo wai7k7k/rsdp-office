@@ -1,0 +1,1 @@
+{"id":"FIXTURE","kind":"zone","zoneType":"MEETING_ROOM","reviewUnit":"mm","polygon":[[0,0],[6000,0],[6000,8000],[0,8000]],"layoutPreferences":{"channels":[{"orientation":"horizontal","offsetMm":3000,"widthMm":1000}]},"expectSuccess":true}

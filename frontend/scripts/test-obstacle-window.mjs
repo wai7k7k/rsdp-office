@@ -20,8 +20,9 @@ async function load(path) {
   cache.set(path.href, url)
   return url
 }
-const { obstacleLabel, rectangleObstacle, snapObstacleToZone, zoneLayoutExclusions, windowOnWall, windowLineObstacle, windowLinePoints, resizeWindowOnWall, moveObstacle } = await import(await load(new URL('../app/utils/spatial/obstacles.ts', import.meta.url)))
+const { obstacleLabel, rectangleObstacle, snapObstacleToZone, zoneLayoutExclusions, windowOnWall, windowLineObstacle, windowLinePoints, resizeWindowOnWall, moveObstacle, doorGateBlocker, doorGateAdvisory, doorOnWall, DEFAULT_DOOR_WIDTH_MM } = await import(await load(new URL('../app/utils/spatial/obstacles.ts', import.meta.url)))
 const { zoneLayoutProblem, zoneMeasurements } = await import(await load(new URL('../app/utils/spatial/review.ts', import.meta.url)))
+const { meetingRoomSemantics } = await import(await load(new URL('../app/utils/spatial/semantics.ts', import.meta.url)))
 
 const zone = { id: 'Z', kind: 'zone', reviewUnit: 'mm', polygon: [[0, 0], [3000, 0], [3000, -4000], [0, -4000]], obstacles: [] }
 
@@ -83,4 +84,35 @@ const sloped = windowOnWall(slope, { x: 600, y: 820 }, { x: 1800, y: 2400 })
 const slopedLine = windowLinePoints(sloped)
 for (const [x, y] of slopedLine) assert.ok(Math.abs(y - x * 4 / 3) < 0.001, '端点吸附斜墙')
 assert.equal(zoneLayoutProblem({ ...slope, obstacles: [sloped] }), null)
+
+for (const zoneType of ['MEETING_ROOM', 'TRAINING_ROOM']) {
+  assert.match(doorGateBlocker({ ...zone, name: '会议室', zoneType }), /尚未标注门洞/)
+}
+assert.equal(doorGateBlocker({ ...zone, name: '会议室', zoneType: 'MEETING_ROOM', obstacles: [{ kind: 'DOOR_CLEARANCE' }] }), null)
+assert.equal(doorGateBlocker({ ...zone, name: '开放办公', zoneType: 'OPEN_OFFICE' }), null)
+assert.match(doorGateAdvisory({ ...zone, name: '协作区', zoneType: 'COLLABORATION' }), /建议标注门洞/)
+assert.equal(doorGateAdvisory({ ...zone, name: '开放办公', zoneType: 'OPEN_OFFICE' }), null)
+const clickedDoor = doorOnWall(zone, { x: 1500, y: 5 })
+assert.ok(clickedDoor, 'clicking a wall creates a default door')
+assert.equal(DEFAULT_DOOR_WIDTH_MM, 900)
+assert.deepEqual(clickedDoor.geometry.outer[0], [1050, 0], 'hinge derived from door center and default width')
+assert.ok(clickedDoor.geometry.outer.every(([, y]) => y >= 0), 'default swing opens into the room')
+assert.equal(doorOnWall({ ...zone, polygon: [[0, 0], [600, 0], [0, -600]] }, { x: 300, y: 5 }), null, 'no wall long enough for default door is rejected')
+
+const semanticRoom = { ...zone, polygon: [[0, 0], [6000, 0], [6000, 4000], [0, 4000]], obstacles: [clickedDoor] }
+const legacySemantics = meetingRoomSemantics(semanticRoom)
+assert.equal(legacySemantics.screenNormal, null)
+assert.equal(legacySemantics.entrances.length, 1)
+const withScreen = { ...semanticRoom, meetingSemantics: { screenWall: { vertexA: 0, vertexB: 1 }, podiumGapMm: 1200 } }
+assert.deepEqual(meetingRoomSemantics(withScreen).screenNormal, { x: 0, y: 1 })
+const secondDoor = { ...moveObstacle(clickedDoor, 1500, 0), obstacleId: 'DOOR-2' }
+const withMain = { ...semanticRoom, obstacles: [clickedDoor, secondDoor], meetingSemantics: { mainEntranceObstacleId: 'DOOR-2' } }
+assert.equal(meetingRoomSemantics(withMain).mainEntrance.id, 'DOOR-2')
+assert.equal(meetingRoomSemantics(withMain).mainEntrance.centerX, 3000)
+const fallbackMain = { ...withMain, meetingSemantics: { mainEntranceObstacleId: 'DELETED' } }
+assert.equal(meetingRoomSemantics(fallbackMain).mainEntrance.id, clickedDoor.obstacleId)
+assert.throws(() => meetingRoomSemantics({ ...semanticRoom, meetingSemantics: { screenWall: { vertexA: 0, vertexB: 9 } } }), /屏幕墙/)
+assert.throws(() => meetingRoomSemantics({ ...semanticRoom, meetingSemantics: { podium: { x: 0, y: 0, w: 0, h: 600, rotation: 0 } } }), /讲台/)
+console.log('meeting semantics: legacy defaults, screen normal, main entrance fallback and invalid inputs passed')
+console.log('door gate: meeting/training blocked, annotated doors accepted, advisory spaces not blocked')
 console.log('test-obstacle-window: legacy rectangles, wall lines, finite edges, slope snapping, stable edits, net area and layout exclusions passed')

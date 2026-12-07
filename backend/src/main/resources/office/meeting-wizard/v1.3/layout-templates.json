@@ -67,5 +67,11 @@
     "VIDEO_CHAIR": "chair-meeting-swivel",
     "BAR_STOOL": "chair-meeting-stool",
     "OBSERVER_CHAIR": "chair-meeting-observer"
+  },
+  "morphology": {
+    "ROUND_TABLE": { "key": "BOARDROOM", "label": "圆桌会议" },
+    "FORMAL_MEETING": { "key": "BOARDROOM", "label": "董事会议" },
+    "VIDEO_MEETING": { "key": "VIDEO", "label": "视频会议" },
+    "HIGH_TABLE": { "key": "HIGH_TABLE", "label": "高桌讨论" }
   }
 }

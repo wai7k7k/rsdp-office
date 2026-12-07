@@ -82,18 +82,20 @@ const mode = computed<'overview' | 'design'>(() => store.canvasMode)
 // Sync URL query -> store (browser back/forward, direct links)
 watch([() => route.query, () => store.initialized, () => workspace.loading], ([q, initialized]) => {
   if (!initialized) return
-  const urlMode = q.mode === 'design' && !store.layoutEntryBlocker ? 'design' : 'overview'
   const urlZoneId = typeof q.zoneId === 'string' ? q.zoneId : undefined
-  if (urlMode !== store.canvasMode || urlZoneId !== store.designZoneId) {
-    if (urlMode === 'design') store.enterDesign(urlZoneId && store.zones.some(zone => zone.id === urlZoneId) ? urlZoneId : store.zones[0]?.id || '')
-    else { store.canvasMode = 'overview'; store.designZoneId = null }
+  const targetZoneId = urlZoneId ?? store.zones[0]?.id ?? null
+  const designRequested = q.mode === 'design'
+  // 楼层数据加载时先保留排版地址，等目标空间就绪再检查。
+  if (designRequested && workspace.loading) return
+  if (designRequested && targetZoneId && !store.designZoneEntryBlocker(targetZoneId)) {
+    if (store.canvasMode !== 'design' || targetZoneId !== store.designZoneId) store.enterDesign(targetZoneId)
+    return
   }
-  if (q.mode !== 'design' && urlZoneId && store.zones.some(zone => zone.id === urlZoneId)) {
-    store.reviewFocusZoneId = urlZoneId
-  }
-  // 楼层数据加载途中门禁条件会短暂不满足，等加载结束再决定是否剥离设计入口参数，避免误丢 zoneId
-  if (q.mode === 'design' && !!store.layoutEntryBlocker && !workspace.loading) {
-    const { mode, zoneId, view, ...query } = q
+  store.canvasMode = 'overview'
+  store.designZoneId = null
+  if (urlZoneId && store.zones.some(zone => zone.id === urlZoneId)) store.reviewFocusZoneId = urlZoneId
+  if (designRequested) {
+    const { mode, view, ...query } = q
     router.replace({ path: '/canvas', query })
   }
 }, { immediate: true, deep: true })

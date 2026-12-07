@@ -159,6 +159,13 @@ export interface MeetingWizardLayoutCandidate {
     mainTableWidthMm?: number
     mainTableDepthMm?: number
     layoutDescription?: string
+    morphologyKey?: 'BOARDROOM' | 'VIDEO' | 'HIGH_TABLE' | string
+    morphologyLabel?: string
+    score?: number
+    scoreReasons?: string[]
+    scorePenalties?: string[]
+    scoreDimensions?: Record<string, number>
+    scoreRuleVersion?: string
     productAvailability?: 'AVAILABLE' | 'UNAVAILABLE'
     features?: string[]
     roles: MeetingWizardRole[]

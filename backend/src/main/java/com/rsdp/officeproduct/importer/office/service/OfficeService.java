@@ -18,6 +18,7 @@ import com.rsdp.officeproduct.importer.service.RsdpCatalogGateway;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
@@ -40,6 +41,9 @@ public class OfficeService {
     private final RsdpCatalogGateway rsdpCatalogGateway;
     private final SharedCatalogService sharedCatalogService;
     private final ObjectMapper objectMapper;
+
+    @Value("${office.space-review.door-gate.enabled:true}")
+    private boolean doorGateEnabled = true;
 
     public CanvasDto getCanvas(String projectId) {
         accessService.requireFloorAccess(projectId);
@@ -93,6 +97,9 @@ public class OfficeService {
             && (latest == null || !"design".equals(latest.getMode()));
         if (enteringDesign) {
             OfficeCanvasReviewPolicy.requireSpacesReviewConfirmed(objects);
+        }
+        if (doorGateEnabled && "design".equals(request.getMode())) {
+            OfficeCanvasReviewPolicy.requireDoorAnnotation(MeetingWizardSpaceSupport.findZone(objects, request.getDesignZoneId()));
         }
 
         OfficeCanvas canvas = new OfficeCanvas();

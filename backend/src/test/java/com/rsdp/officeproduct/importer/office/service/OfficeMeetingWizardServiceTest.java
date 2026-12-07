@@ -74,6 +74,15 @@ class OfficeMeetingWizardServiceTest {
         verify(access).requireFloorPermission("FLOOR-1", OfficeProjectPermission.EDIT);
     }
 
+    @Test void meetingWizardRequiresAnnotatedDoor() {
+        @SuppressWarnings("unchecked")
+        Map<String, Object> zone = (Map<String, Object>) canvas.getObjects().get(0);
+        zone.remove("obstacles");
+        assertTrue(assertThrows(BusinessException.class,
+            () -> service.createOrResume("FLOOR-1", "ZONE-1", createRequest())).getMessage().contains("尚未标注门洞"));
+        verify(wizards, never()).insert(any(OfficeMeetingWizard.class));
+    }
+
     @Test void demoSpaceCannotCreateWizard() {
         when(officeService.getCanvas("FLOOR-1")).thenReturn(canvas("DEMO"));
         assertThrows(BusinessException.class,
@@ -348,12 +357,14 @@ class OfficeMeetingWizardServiceTest {
         Map<String, Object> zone = new java.util.LinkedHashMap<>();
         zone.put("id", "ZONE-1");
         zone.put("kind", "zone");
+        zone.put("zoneType", "MEETING_ROOM");
         zone.put("reviewUnit", "mm");
         zone.put("evidenceKind", evidenceKind);
         zone.put("actualWidthMm", 3000);
         zone.put("actualDepthMm", 4000);
         zone.put("polygon", List.of(List.of(0, 0), List.of(3000, 0), List.of(3000, 4000), List.of(0, 4000)));
         zone.put("reviewConfirmation", Map.of("status", "CONFIRMED"));
+        zone.put("obstacles", List.of(Map.of("obstacleId", "DOOR-1", "kind", "DOOR_CLEARANCE", "spaceId", "ZONE-1")));
         canvas.setObjects(List.of(zone));
         canvas.setFiles(List.of());
         return canvas;

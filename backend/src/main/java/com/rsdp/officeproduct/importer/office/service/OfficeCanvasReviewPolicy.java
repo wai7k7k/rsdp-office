@@ -44,6 +44,16 @@ public final class OfficeCanvasReviewPolicy {
         if (unconfirmed > 0) throw new BusinessException("还有 " + unconfirmed + " 个空间未完成复核确认，请逐个确认或使用「一键复核」后再进入家具排版");
     }
 
+    public static void requireDoorAnnotation(JsonNode zone) {
+        String zoneType = zone.path("zoneType").asText();
+        if (!"MEETING_ROOM".equals(zoneType) && !"TRAINING_ROOM".equals(zoneType)) return;
+        for (JsonNode obstacle : zone.path("obstacles")) {
+            if ("DOOR_CLEARANCE".equals(obstacle.path("kind").asText())) return;
+        }
+        throw new BusinessException("「" + zone.path("name").asText("未命名空间")
+            + "」尚未标注门洞，请先使用「标门」工具标注（影响自动布局的朝向与动线）");
+    }
+
     /** 单个空间进入精确排版/设计复核确认前的几何与比例校验。 */
     public static void requireZoneValid(JsonNode zone) {
         if (!"mm".equals(zone.path("reviewUnit").asText())) throw new BusinessException("请先校准空间的实际尺寸");

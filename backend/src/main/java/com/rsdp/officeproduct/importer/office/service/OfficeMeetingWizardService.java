@@ -15,6 +15,7 @@ import com.rsdp.officeproduct.importer.office.mapper.OfficeMeetingWizardSelectio
 import com.rsdp.officeproduct.importer.office.mapper.OfficeWorkspaceLockMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -41,6 +42,9 @@ public class OfficeMeetingWizardService {
     private final MeetingWizardLayoutPlanner layoutPlanner;
     private final ObjectMapper json;
 
+    @Value("${office.space-review.door-gate.enabled:true}")
+    private boolean doorGateEnabled = true;
+
     @Transactional
     public MeetingWizardStateDto createOrResume(String floorId, String zoneId, MeetingWizardCreateRequest request) {
         projectService.requireFloor(floorId);
@@ -55,6 +59,7 @@ public class OfficeMeetingWizardService {
         JsonNode objects = json.valueToTree(canvas.getObjects());
         OfficeCanvasReviewPolicy.requireSpacesReviewConfirmed(objects);
         JsonNode zone = MeetingWizardSpaceSupport.findZone(objects, zoneId);
+        if (doorGateEnabled) OfficeCanvasReviewPolicy.requireDoorAnnotation(zone);
         OfficeCanvasReviewPolicy.requireZoneValid(zone);
         if ("DEMO".equals(zone.path("evidenceKind").asText())) {
             throw new BusinessException("演示空间不能创建正式选品向导");

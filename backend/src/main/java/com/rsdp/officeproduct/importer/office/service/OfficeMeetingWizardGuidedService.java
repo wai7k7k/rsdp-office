@@ -31,7 +31,7 @@ public class OfficeMeetingWizardGuidedService {
   CanvasDto canvas=officeService.getCanvas(floorId);JsonNode zone=zone(canvas,zoneId);requireSpace(wizard,zone);
   if(read(wizard.getRequirementsJson())==null)throw new BusinessException("请先完成并保存需求核对");
   String input=fingerprint(wizard);List<OfficeMeetingWizardLayout> existing=layouts.selectByWizard(wizard.getWizardId());
-  boolean currentPresentation=existing.stream().allMatch(item->read(item.getMetricsJson()).hasNonNull("layoutDescription"));
+  boolean currentPresentation=existing.stream().allMatch(item->{JsonNode metrics=read(item.getMetricsJson());return metrics.hasNonNull("layoutDescription")&&metrics.hasNonNull("score")&&metrics.hasNonNull("morphologyKey");});
   if(input.equals(wizard.getLayoutInputFingerprint())&&!existing.isEmpty()&&currentPresentation&&(Objects.equals(request.getWizardRevision(),wizard.getRevision())||Objects.equals(request.getWizardRevision(),wizard.getRevision()-1)))
    return candidatesResult(wizard,zone,existing);
   revision(wizard,request.getWizardRevision());if(!Objects.equals(canvas.getRevision(),request.getCanvasRevision())||!Objects.equals(canvas.getSchemeToken(),request.getSchemeToken()))throw new BusinessException(409,"画布已变化，请刷新后重新生成布局");
@@ -43,8 +43,8 @@ public class OfficeMeetingWizardGuidedService {
   for(MeetingWizardLayoutPlanner.Plan plan:plans){ArrayNode modules=modulesOnly(plan.objects(),wizard.getWizardId());OfficeMeetingWizardLayout item=new OfficeMeetingWizardLayout();
    item.setLayoutId("ML-"+UUID.randomUUID());item.setWizardId(wizard.getWizardId());item.setCandidateKey(plan.layoutFingerprint());item.setObjectsJson(modules.toString());
    item.setInputFingerprint(input);item.setLayoutFingerprint(plan.layoutFingerprint());item.setCreatedAt(LocalDateTime.now());
-   item.setMetricsJson(metrics(modules,requirements,plan.placement().description()).toString());
-   item.setName(layoutName(item,available.size(),plan.placement().label()));item.setSortOrder(available.size());available.add(item);if(available.size()>=3)break;}
+   item.setMetricsJson(metrics(modules,requirements,plan).toString());
+   item.setName(layoutName(item,available.size(),plan));item.setSortOrder(available.size());available.add(item);if(available.size()>=3)break;}
   if(available.isEmpty())throw new BusinessException("当前需求下没有满足空间、通道和重叠约束的布局，请调整需求或更换空间");
   layouts.deleteByWizard(wizard.getWizardId());selections.deleteByWizard(wizard.getWizardId());
   for(OfficeMeetingWizardLayout item:available)layouts.insert(item);
@@ -208,11 +208,11 @@ public class OfficeMeetingWizardGuidedService {
   if(excluded.isEmpty())return "布局约束或商品目录为空";Map<String,String> labels=Map.of("DIMENSION_MISSING","缺真实宽深","ROLE_MISMATCH","角色或品类不符","FOOTPRINT_NOT_FIT","超出预留或尺寸差过大","HARD_BUDGET_EXCEEDED","超硬预算","LAYOUT_CONSTRAINT_MISSING","布局约束缺失");
   List<String> parts=new ArrayList<>();for(var entry:excluded.entrySet())parts.add(labels.getOrDefault(entry.getKey(),entry.getKey())+" "+entry.getValue()+" 款");return String.join("；",parts);}
 
- private String layoutName(OfficeMeetingWizardLayout layout,int order,String placementLabel){
+ private String layoutName(OfficeMeetingWizardLayout layout,int order,MeetingWizardLayoutPlanner.Plan plan){
   JsonNode table=null;for(JsonNode item:read(layout.getObjectsJson())){String role=item.path("meetingWizard").path("roleCode").asText();if("MAIN_TABLE".equals(role)||"HIGH_TABLE".equals(role)){table=item;break;}}
   if(table==null)return "方案 "+(char)('A'+order);boolean round="round-table".equals(table.path("moduleSnapshot").path("kind").asText());
   boolean turned=Math.round(table.path("rotation").asDouble())%180==90;double actualWidth=turned?table.path("h").asDouble():table.path("w").asDouble();double actualDepth=turned?table.path("w").asDouble():table.path("h").asDouble();
-  String direction=round?"圆桌":actualWidth>=actualDepth?"横向":"纵向";return "方案 "+(char)('A'+order)+" · "+direction+placementLabel;}
+  String direction=round?"圆桌":actualWidth>=actualDepth?"横向":"纵向";return "方案 "+(char)('A'+order)+" · "+direction+" · "+plan.placement().label()+" · "+plan.score().total()+" 分";}
  private record CatalogEvaluation(List<CandidateScore> eligible,Map<String,Integer> excluded){}
  private ModuleRecommendationDto.Candidate match(MeetingWizardGroupDto group,OfficeMeetingWizardLayout layout,OfficeProductDto product){
   if(group.getReservedFootprint()==null||product==null)return null;JsonNode target=targetModule(group,layout);
@@ -233,7 +233,10 @@ public class OfficeMeetingWizardGuidedService {
   ArrayNode retained=json.createArrayNode();for(JsonNode item:original){boolean zoneFurniture="furniture".equals(item.path("kind").asText())&&zoneId.equals(item.path("zoneId").asText());
    boolean wizardFurniture=!item.path("meetingWizard").path("wizardId").asText().isBlank();if(!zoneFurniture||("REPLACE_WIZARD_LAYOUT".equals(policy)&&!wizardFurniture))retained.add(item.deepCopy());}return retained;}
  private ArrayNode modulesOnly(ArrayNode objects,String wizardId){ArrayNode result=json.createArrayNode();for(JsonNode item:objects)if(wizardId.equals(item.path("meetingWizard").path("wizardId").asText()))result.add(item.deepCopy());return result;}
- private ObjectNode metrics(ArrayNode modules,JsonNode requirements,String layoutDescription){ObjectNode result=json.createObjectNode();result.put("furnitureCount",modules.size());result.put("layoutDescription",layoutDescription);int seats=0;int observerSeats=0;
+ private ObjectNode metrics(ArrayNode modules,JsonNode requirements,MeetingWizardLayoutPlanner.Plan plan){ObjectNode result=json.createObjectNode();result.put("furnitureCount",modules.size());result.put("layoutDescription",plan.placement().description());
+  result.put("morphologyKey",plan.placement().key());result.put("morphologyLabel",plan.placement().label());result.put("score",plan.score().total());
+  result.set("scoreReasons",json.valueToTree(plan.score().reasons()));result.set("scorePenalties",json.valueToTree(plan.score().penalties()));result.set("scoreDimensions",json.valueToTree(plan.score().dimensions()));
+  result.put("scoreRuleVersion",rules.currentVersion()+"/V1.4-draft");int seats=0;int observerSeats=0;
   for(JsonNode item:modules){String role=item.path("meetingWizard").path("roleCode").asText();if(role.contains("CHAIR")||"BAR_STOOL".equals(role))seats++;if("OBSERVER_CHAIR".equals(role))observerSeats++;
    if("MAIN_TABLE".equals(role)||"HIGH_TABLE".equals(role)){result.put("mainTableWidthMm",item.path("w").asDouble());result.put("mainTableDepthMm",item.path("h").asDouble());result.put("mainTableName",item.path("label").asText());}}
   int reuse=0,purchase=0;for(JsonNode role:requirements.path("roles")){reuse+=role.path("reuseQty").asInt();purchase+=role.path("netQty").asInt();}

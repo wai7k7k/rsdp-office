@@ -47,4 +47,27 @@ class OfficeCanvasReviewPolicyTest {
         var concave = List.of(List.of(0, 0), List.of(6000, 0), List.of(6000, 2000), List.of(2000, 2000), List.of(2000, 6000), List.of(0, 6000));
         assertDoesNotThrow(() -> OfficeCanvasReviewPolicy.requireLayoutReady(objects(room("A", true, "mm", concave), room("B", true, "mm", rect(2000, 2000, 4000, 4000))), "A"));
     }
+
+    @Test void requiresDoorAnnotationsForMeetingAndTrainingRooms() {
+        assertThrows(BusinessException.class, () -> OfficeCanvasReviewPolicy.requireDoorAnnotation(json.valueToTree(reviewedRoom("MEETING_ROOM", false))));
+        assertThrows(BusinessException.class, () -> OfficeCanvasReviewPolicy.requireDoorAnnotation(json.valueToTree(reviewedRoom("TRAINING_ROOM", false))));
+    }
+
+    @Test void acceptsAnnotatedDoorAndDoesNotGateOtherRoomTypes() {
+        assertDoesNotThrow(() -> OfficeCanvasReviewPolicy.requireDoorAnnotation(json.valueToTree(reviewedRoom("MEETING_ROOM", true))));
+        assertDoesNotThrow(() -> OfficeCanvasReviewPolicy.requireDoorAnnotation(json.valueToTree(reviewedRoom("OPEN_OFFICE", false))));
+        assertDoesNotThrow(() -> OfficeCanvasReviewPolicy.requireDoorAnnotation(json.valueToTree(reviewedRoom("COLLABORATION", false))));
+    }
+
+    private Map<String, Object> reviewedRoom(String zoneType, boolean withDoor) {
+        java.util.HashMap<String, Object> room = new java.util.HashMap<>();
+        room.put("id", "A");
+        room.put("kind", "zone");
+        room.put("zoneType", zoneType);
+        room.put("reviewUnit", "mm");
+        room.put("polygon", rect(0, 0, 6000, 4000));
+        room.put("reviewConfirmation", Map.of("status", "CONFIRMED"));
+        if (withDoor) room.put("obstacles", List.of(Map.of("obstacleId", "DOOR-1", "kind", "DOOR_CLEARANCE", "spaceId", "A")));
+        return room;
+    }
 }

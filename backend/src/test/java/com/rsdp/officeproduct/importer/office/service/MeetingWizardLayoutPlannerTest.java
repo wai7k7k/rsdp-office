@@ -109,6 +109,65 @@ class MeetingWizardLayoutPlannerTest {
         assertNotEquals(original, planner.layoutFingerprint(plan.objects(), "MW-FINGERPRINT"));
     }
 
+    @Test void videoLayoutFacesScreenAndStartsBehindPodiumClearance() throws Exception {
+        ObjectNode zone = zone(4000, 4000);
+        zone.putObject("meetingSemantics").putObject("screenWall").put("vertexA", 0).put("vertexB", 1);
+        zone.with("meetingSemantics").putObject("podium")
+            .put("x", 1400).put("y", 0).put("w", 1200).put("h", 600).put("rotation", 0);
+        JsonNode requirements = requirements("SMALL", "VIDEO_MEETING", 4, false, false);
+
+        var plan = planner.plan("MW-SCREEN", zone, requirements, objects(zone));
+
+        JsonNode table = furniture(plan.objects(), "MAIN_TABLE").get(0);
+        assertEquals(0, table.path("rotation").asInt());
+        assertEquals(1800, table.path("y").asDouble(), 0.001);
+        assertEquals("VIDEO", plan.placement().key());
+        assertTrue(plan.placement().description().contains("屏幕"));
+    }
+
+    @Test void screenOnRightWallRotatesVideoLayoutTowardIt() throws Exception {
+        ObjectNode zone = zone(5000, 4000);
+        zone.putObject("meetingSemantics").putObject("screenWall").put("vertexA", 1).put("vertexB", 2);
+        JsonNode requirements = requirements("SMALL", "VIDEO_MEETING", 4, false, false);
+
+        var plan = planner.plan("MW-SCREEN-RIGHT", zone, requirements, objects(zone));
+
+        JsonNode table = furniture(plan.objects(), "MAIN_TABLE").get(0);
+        assertEquals(90, table.path("rotation").asInt());
+        JsonNode chair = furniture(plan.objects(), "VIDEO_CHAIR").get(0);
+        double tableCenterX = table.path("x").asDouble() + table.path("h").asDouble() / 2;
+        double chairCenterX = chair.path("x").asDouble() + chair.path("h").asDouble() / 2;
+        assertTrue(chairCenterX < tableCenterX);
+    }
+
+    @Test void channelsSplitAvailableIntervalsAndCenterTheSelectedSegment() throws Exception {
+        ObjectNode zone = zone(8000, 5000);
+        zone.putObject("layoutPreferences").putArray("channels").addObject()
+            .put("orientation", "vertical").put("offsetMm", 3000).put("widthMm", 1000);
+        JsonNode requirements = requirements("SMALL", "FORMAL_MEETING", 4, false, false);
+
+        var plan = planner.plan("MW-CHANNEL", zone, requirements, objects(zone));
+
+        JsonNode table = furniture(plan.objects(), "MAIN_TABLE").get(0);
+        assertEquals(5750, table.path("x").asDouble() + table.path("w").asDouble() / 2, 0.001);
+        assertEquals("BOARDROOM", plan.placement().key());
+    }
+
+    @Test void candidatesAreRankedByDesignScoreWithExplanations() throws Exception {
+        JsonNode requirements = requirements("SMALL", "FORMAL_MEETING", 4, false, false);
+        ObjectNode zone = zone(4000, 4000);
+
+        var plans = planner.plans("MW-SCORED", zone, requirements, objects(zone), 3);
+
+        assertFalse(plans.isEmpty());
+        for (int index = 1; index < plans.size(); index++) {
+            assertTrue(plans.get(index - 1).score().total() >= plans.get(index).score().total());
+        }
+        assertTrue(plans.get(0).score().total() > 0);
+        assertFalse(plans.get(0).score().reasons().isEmpty());
+        assertEquals("BOARDROOM", plans.get(0).placement().key());
+    }
+
     private JsonNode requirements(String area, String usage, int peak, boolean observers, boolean reuse) {
         var usageResult = rules.answer(area, rules.emptyAnswers(), "usage", answer(usage));
         JsonNode answers = usageResult.answers();

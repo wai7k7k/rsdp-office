@@ -1,0 +1,1 @@
+{"id":"FIXTURE","kind":"zone","zoneType":"MEETING_ROOM","reviewUnit":"mm","polygon":[[0,0],[12000,0],[12000,9000],[0,9000]],"expectSuccess":true}

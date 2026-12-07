@@ -1,0 +1,1 @@
+{"id":"FIXTURE","kind":"zone","zoneType":"MEETING_ROOM","reviewUnit":"mm","polygon":[[0,0],[6000,0],[6000,6000],[0,6000]],"obstacles":[{"obstacleId":"COL-1","kind":"COLUMN","spaceId":"FIXTURE","geometry":{"type":"POLYGON","coordinateSystem":"WORLD_MM","outer":[[0,0],[600,0],[600,-600],[0,-600]]}}],"expectSuccess":true}
